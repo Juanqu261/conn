@@ -1,0 +1,176 @@
+/*
+ * The interaction layer: every button, linked card, and chip answers the
+ * pointer, and the page's first band enters once on load. Only transform,
+ * opacity and colours move; nothing moves on scroll. Hover motion is for a
+ * fine pointer only; keyboard focus shows the same state through
+ * :focus-visible. The reduced-motion reset in app.css stops all of it.
+ */
+
+:root {
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-lift: 180ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-cycle: 3.2s;
+
+  /* One card family: one step off the page, a hairline, no shadow at rest. */
+  --line: color-mix(in srgb, var(--ink) 11%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 24%, transparent);
+  --card: var(--crypt-surface);
+  --card-inset: var(--crypt-raised);
+  --lift-shadow: 0 14px 28px -12px rgb(0 0 0 / 0.45);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --lift-shadow: 0 14px 28px -14px rgb(26 31 28 / 0.18);
+  }
+}
+
+:root[data-theme="light"] {
+  --lift-shadow: 0 14px 28px -14px rgb(26 31 28 / 0.18);
+}
+
+/* ---------- Buttons: step on hover, press on click ---------- */
+
+.button,
+.chip,
+.rail-link,
+.icon-button,
+.switcher-trigger,
+.search-button {
+  transition:
+    transform var(--m-out) var(--ease),
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease);
+}
+
+.button-secondary:hover {
+  border-style: solid;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    transform: translateY(-1px);
+    transition-duration: var(--m-in);
+  }
+
+  .button-primary:hover {
+    background: color-mix(in srgb, var(--voltage) 86%, var(--ink));
+    border-color: color-mix(in srgb, var(--voltage) 86%, var(--ink));
+  }
+
+  .button-secondary:hover {
+    border-color: var(--ink-muted);
+    background: color-mix(in srgb, var(--ink) 6%, var(--crypt-raised));
+  }
+
+  .chip:hover,
+  .switcher-trigger:hover,
+  .search-button:hover {
+    border-color: var(--ink-muted);
+    transition-duration: var(--m-in);
+  }
+
+  .icon-button:hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+}
+
+.button:active,
+.chip:active,
+.rail-link:active,
+.icon-button:active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: var(--m-press);
+}
+
+/* ---------- Linked cards lift 2px ---------- */
+
+.lift,
+.tool,
+.slab-card,
+.row {
+  transition:
+    transform var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    box-shadow var(--m-out) var(--ease),
+    background-color var(--m-out) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover,
+  a.tool:hover,
+  .slab-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    box-shadow: var(--lift-shadow);
+    transition-duration: var(--m-lift);
+  }
+}
+
+.lift:focus-within,
+a.tool:focus-visible {
+  border-color: var(--line-strong);
+}
+
+/* ---------- Arrows nudge, text links draw ---------- */
+
+.card-link span {
+  display: inline-block;
+  transition: transform var(--m-out) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-link:hover span {
+    transform: translateX(3px);
+    transition-duration: var(--m-in);
+  }
+}
+
+/* ---------- The first band enters once ---------- */
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes enter-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-enter] > * {
+  animation: enter-up 520ms var(--ease-enter) both;
+}
+
+[data-enter] > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+[data-enter] > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+[data-enter] > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+[data-enter-media] {
+  animation: enter-settle 700ms var(--ease-enter) 120ms both;
+}

@@ -3,8 +3,9 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { insightsQuery } from "../api/queries";
 import type { Median, ProjectInsights, Ratio } from "../api/types";
+import { PersonIcon, PulseIcon } from "../components/icons";
+import { PageTop } from "../components/page";
 import { useDocumentTitle } from "../components/title";
-import { ThemedLabel } from "../components/ui";
 import { LABELS } from "../labels";
 import { RULE_LABELS } from "../names/directory";
 import { KIND_LABELS } from "../stitches/decision";
@@ -38,29 +39,45 @@ export function Pulse() {
   const insights = useQuery(insightsQuery(projectId, days));
   useDocumentTitle(LABELS.pulse.themed);
   return (
-    <div className="page">
-      <header className="page-header">
-        <ThemedLabel label={LABELS.pulse} as="h1" className="page-title" />
-        <fieldset className="segmented">
-          <legend className="sr-only">Window</legend>
-          {WINDOWS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className="chip"
-              aria-pressed={value === days}
-              onClick={() =>
-                void navigate({
-                  search: { window: value === 30 ? undefined : value },
-                  replace: true,
-                })
-              }
-            >
-              {value} days
-            </button>
-          ))}
-        </fieldset>
-      </header>
+    <div className="page page-dash">
+      <PageTop
+        label={LABELS.pulse}
+        facts={[
+          {
+            key: "window",
+            icon: <PulseIcon size={16} />,
+            text: insights.data
+              ? `${new Date(insights.data.window_start).toLocaleDateString()} to ${new Date(insights.data.window_end).toLocaleDateString()}`
+              : `The last ${days} days`,
+          },
+          {
+            key: "project",
+            icon: <PersonIcon size={16} />,
+            text: "Project-level only: nothing here names or counts a person",
+          },
+        ]}
+        actions={
+          <fieldset className="segmented">
+            <legend className="sr-only">Window</legend>
+            {WINDOWS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                className="chip"
+                aria-pressed={value === days}
+                onClick={() =>
+                  void navigate({
+                    search: { window: value === 30 ? undefined : value },
+                    replace: true,
+                  })
+                }
+              >
+                {value} days
+              </button>
+            ))}
+          </fieldset>
+        }
+      />
       <QueryState query={insights} what="the insights">
         {() => (insights.data ? <Charts data={insights.data} /> : null)}
       </QueryState>
@@ -70,7 +87,6 @@ export function Pulse() {
 
 function Charts({ data }: { data: ProjectInsights }) {
   const minimum = data.minimum_denominator;
-  const range = `${new Date(data.window_start).toLocaleDateString()} to ${new Date(data.window_end).toLocaleDateString()}`;
   const decisions = new Map<string, number>();
   for (const item of data.decisions)
     decisions.set(item.kind, (decisions.get(item.kind) ?? 0) + item.count);
@@ -91,8 +107,8 @@ function Charts({ data }: { data: ProjectInsights }) {
   return (
     <>
       <p className="as-of">
-        The last {data.since_days} days ({range}). Measures with fewer than {minimum} samples show
-        no chart.
+        A measure with fewer than {minimum} samples shows no chart, so nothing is guessed from a
+        handful.
       </p>
       <div className="pulse-grid">
         <Chart

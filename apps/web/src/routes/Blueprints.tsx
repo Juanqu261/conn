@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Dialog } from "radix-ui";
-import { useId, useState } from "react";
+import { type CSSProperties, useId, useState } from "react";
 import { apiPost } from "../api/client";
 import {
   blueprintRevisionQuery,
@@ -18,14 +18,22 @@ import type {
   ProjectStatus,
   UUID,
 } from "../api/types";
-import { BoltIcon, CrossIcon } from "../components/icons";
+import { BlueprintIcon, BoltIcon, CrossIcon, FlaskIcon, PersonIcon } from "../components/icons";
+import { NextPanel, PageTop, Track } from "../components/page";
 import { useDocumentTitle } from "../components/title";
-import { Avatar, EmptyState, EvidenceBadge, ThemedLabel } from "../components/ui";
+import { Avatar, EmptyState, EvidenceBadge } from "../components/ui";
 import { LABELS } from "../labels";
 import type { Names } from "../names/directory";
 import { useProjectData } from "../project";
 import { Seance } from "../seance/Seance";
-import { MarkdownText, QueryState, useProjectId, useViewer } from "./common";
+import {
+  FoldText,
+  MarkdownText,
+  QueryState,
+  useProjectId,
+  useProjectSlug,
+  useViewer,
+} from "./common";
 
 const DECISIONS: Record<CellDecision, string> = {
   pending: "Pending",
@@ -51,11 +59,128 @@ export function Blueprints() {
   const { radar, names } = useProjectData(projectId);
   const { me } = useViewer(projectId);
   useDocumentTitle(LABELS.blueprints.themed);
+  const slug = useProjectSlug();
+  const data = status.data;
+  const current = new Map(radar.data?.objectives.map((o) => [o.objective_id, o.revision]));
+  const criteria = (radar.data?.evidence_coverage ?? []).filter(
+    (entry) => current.get(entry.objective_id) === entry.objective_revision,
+  );
+  const proven = criteria.filter((entry) => entry.state === "passing" && !entry.stale).length;
+  const revisions = (data?.blueprints ?? []).flatMap((blueprint) =>
+    blueprint.revisions
+      .filter((revision) => revision.status === "proposed" || revision.status === "active")
+      .map((revision) => ({ blueprintId: blueprint.blueprint_id, revision })),
+  );
+  const cells = revisions.flatMap((item) => item.revision.cells);
+  const accepted = cells.filter((cell) => cell.decision === "accept").length;
+  const mine = revisions.flatMap((item) =>
+    item.revision.status === "proposed"
+      ? item.revision.cells
+          .filter((cell) => cell.accountable_human_id === me && cell.decision === "pending")
+          .map((cell) => ({ ...item, cell }))
+      : [],
+  );
+  const objectives = data?.objectives.length ?? 0;
+
   return (
-    <div className="page">
-      <header className="page-header">
-        <ThemedLabel label={LABELS.blueprints} as="h1" className="page-title" />
-      </header>
+    <div className="page page-dash">
+      <PageTop
+        label={LABELS.blueprints}
+        facts={[
+          {
+            key: "objectives",
+            icon: <FlaskIcon size={16} />,
+            text: `${objectives} ${objectives === 1 ? "Objective" : "Objectives"}`,
+          },
+          {
+            key: "proof",
+            icon: <BoltIcon size={16} />,
+            text:
+              criteria.length > 0
+                ? `${proven} of ${criteria.length} acceptance criteria proven`
+                : "No acceptance criteria tracked",
+          },
+          {
+            key: "charters",
+            icon: <PersonIcon size={16} />,
+            tone: mine.length > 0 ? "warning" : undefined,
+            text:
+              mine.length > 0
+                ? `${mine.length} ${mine.length === 1 ? "Charter waits" : "Charters wait"} for you`
+                : "No Charter waits for you",
+          },
+        ]}
+        aside={
+          mine[0] ? (
+            <NextPanel
+              title="Your Charter waits"
+              footer={
+                <a href={`#cell-${mine[0].cell.cell_id}`} className="button button-primary">
+                  Read it, then decide
+                </a>
+              }
+            >
+              <div className="mini-card">
+                <PersonIcon size={20} />
+                <span className="mini-name">{mine[0].cell.title}</span>
+                <span className="meter-text">Blueprint revision {mine[0].revision.revision}</span>
+              </div>
+            </NextPanel>
+          ) : undefined
+        }
+      />
+
+      <Track
+        id="plan-title"
+        title="How planning fits together"
+        hint="Blueprints and Charters are optional"
+        label="Planning, with this Project's figures"
+        slug={slug}
+        steps={[
+          {
+            key: "objective",
+            icon: <FlaskIcon />,
+            title: "Objective",
+            value: String(objectives),
+            text: "What to build, with acceptance criteria",
+            state: objectives > 0 ? "done" : "current",
+            tag: "Start here",
+          },
+          {
+            key: "blueprint",
+            icon: <BlueprintIcon />,
+            title: "Blueprint",
+            value: String(data?.blueprints.length ?? 0),
+            text: "Splits the work into Cells",
+            state: (data?.blueprints.length ?? 0) > 0 ? "done" : "todo",
+          },
+          {
+            key: "charter",
+            icon: <PersonIcon />,
+            title: "Charter",
+            value: cells.length > 0 ? `${accepted}/${cells.length}` : "0",
+            unit: cells.length > 0 ? "accepted" : undefined,
+            tone: mine.length > 0 ? "warning" : undefined,
+            text: "Each Human accepts their own Cell",
+            state: mine.length > 0 ? "current" : cells.length > 0 ? "done" : "todo",
+            tag: "Yours",
+          },
+          {
+            key: "proof",
+            icon: <BoltIcon />,
+            title: "Proof",
+            value: criteria.length > 0 ? `${proven}/${criteria.length}` : "0",
+            unit: criteria.length > 0 ? "proven" : undefined,
+            tone:
+              criteria.length > 0 ? (proven === criteria.length ? "alive" : "review") : undefined,
+            text: "Evidence passes each criterion",
+            state: criteria.length > 0 && proven === criteria.length ? "done" : "todo",
+            to: "/p/$project/board",
+            search: { lane: "charging" },
+          },
+        ]}
+      />
+
       <QueryState query={status} what="the Objectives and Blueprints">
         {() => {
           const data = status.data;
@@ -119,13 +244,34 @@ function ObjectiveSection({
           const data = objective.data;
           if (!data) return null;
           const points = data.key_points ?? [];
+          const criteria = coverage.filter(
+            (item) => item.objective_id === objectiveId && item.objective_revision === revision,
+          );
+          const passing = criteria.filter((item) => item.state === "passing" && !item.stale).length;
+          const share = criteria.length ? passing / criteria.length : 0;
           return (
             <>
-              <h2 id={`objective-${objectiveId}`} className="section-title">
-                {data.title} <span className="muted">revision {data.revision}</span>
-              </h2>
-              <p className="row-meta">Accountable: {names.human(data.accountable_human_id)}</p>
-              <MarkdownText text={data.overview_markdown} />
+              <header className="objective-head">
+                <span
+                  className="proof-ring"
+                  style={{ "--share": share } as CSSProperties}
+                  aria-hidden="true"
+                >
+                  <span>{criteria.length ? `${Math.round(share * 100)}%` : "–"}</span>
+                </span>
+                <div className="objective-head-text">
+                  <h2 id={`objective-${objectiveId}`} className="card-title">
+                    {data.title}
+                    <span className="card-count">rev {data.revision}</span>
+                  </h2>
+                  <p className="dash-row-meta">
+                    <Avatar human={names.humanRecord(data.accountable_human_id)} size={18} />{" "}
+                    {names.human(data.accountable_human_id)} is accountable
+                    {criteria.length > 0 && ` · ${passing} of ${criteria.length} criteria proven`}
+                  </p>
+                </div>
+              </header>
+              <FoldText text={data.overview_markdown} />
               {points.length > 0 && (
                 <ul className="checklist">
                   {points.map((point) => {
@@ -223,7 +369,7 @@ function BlueprintRevision({
             cell.decision === "pending" &&
             summary.status === "proposed";
           return (
-            <li key={cell.cell_id} className="row">
+            <li key={cell.cell_id} className="row" id={`cell-${cell.cell_id}`}>
               <div className="row-main">
                 <span className="row-title">{cell.title}</span>
                 <span

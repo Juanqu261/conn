@@ -135,9 +135,9 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 10px;
-  border: 1px dashed var(--stitch);
-  border-radius: var(--radius-m);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
   background: var(--crypt-surface);
 }
 
@@ -187,8 +187,8 @@
   position: relative;
   display: grid;
   gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--stitch);
+  padding: 12px 14px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-m);
   background: var(--crypt-raised);
   touch-action: manipulation;

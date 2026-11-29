@@ -1,0 +1,415 @@
+/*
+ * Three surfaces on every tab, as on the Lab overview: the page ground
+ * (--crypt-bg), cards on it (--card), and rows inset in a card
+ * (--card-inset). Loaded last, so the older page styles take this layering
+ * without each page restating it. Hairlines (--line) draw the edges;
+ * formaldehyde stays on the rail and the done steps of a track.
+ */
+
+/* ---------- Pages ---------- */
+
+.page-dash.page-wide {
+  max-width: 1440px;
+}
+
+.page-dash > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.dash-top-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dash-title-record {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+  letter-spacing: -0.015em;
+}
+
+.dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}
+
+.dash-facts li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dash-facts .fact-alive svg {
+  color: var(--alive);
+}
+
+.dash-facts .fact-failing svg {
+  color: var(--blood);
+}
+
+.pipe-static {
+  cursor: default;
+}
+
+/* ---------- Level 2: cards ---------- */
+
+.section,
+.chart {
+  position: relative;
+  padding: 22px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+/* A section inside a card is part of that card, not a card of its own. */
+.section .section,
+.dash-card .section,
+.next .section {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.page:not(.page-dash) > .section {
+  margin-bottom: 20px;
+}
+
+.section-header,
+.section > .section-title:first-child {
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.subsection-title {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.map {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+@media (max-width: 640px) {
+  .section,
+  .chart,
+  .map {
+    padding: 18px 16px;
+  }
+}
+
+/* ---------- Level 3: rows inset in a card ---------- */
+
+.row,
+.checklist-item,
+.claim,
+.timeline-item,
+.stitch-side,
+.blueprint,
+.packet,
+.map-canvas,
+.map-item {
+  border: 1px solid var(--line);
+  background: var(--card-inset);
+}
+
+.checklist-item,
+.claim,
+.timeline-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+}
+
+.timeline-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.blueprint {
+  padding: 16px;
+  border-radius: var(--radius-m);
+}
+
+/* Rows inside a Blueprint revision step back to the card's surface. */
+.blueprint .row {
+  background: var(--card);
+}
+
+.map-canvas {
+  border-radius: var(--radius-m);
+}
+
+.stitch-side {
+  padding: 14px;
+  border-radius: var(--radius-m);
+}
+
+.empty {
+  border: 1px dashed var(--line-strong);
+  background: var(--card-inset);
+}
+
+.section .empty,
+.dash-card .empty {
+  background: var(--card-inset);
+}
+
+.chart-track {
+  fill: var(--card-inset);
+  stroke: var(--line-strong);
+}
+
+.chart-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+/* ---------- Tabs on a record page ---------- */
+
+.record-tabs {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.record-tabs .tabs {
+  margin: 0;
+  padding: 6px 12px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.record-tabs .tab-panel {
+  padding: 20px 24px 24px;
+}
+
+.record-tabs .tab-panel .section {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.record-tabs .specimen-grid {
+  gap: 28px;
+}
+
+@media (max-width: 640px) {
+  .record-tabs .tab-panel {
+    padding: 16px;
+  }
+}
+
+/* ---------- Filters toolbar as a card ---------- */
+
+.toolbar-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--card);
+}
+
+.field select,
+.field textarea,
+.field-block input,
+.field-block textarea {
+  border-color: var(--line-strong);
+  background: var(--card-inset);
+}
+
+.next-pill-quiet {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.next .map-sketch {
+  max-width: 340px;
+}
+
+.next .map-guide-hints {
+  margin-top: 12px;
+}
+
+.map-section .map {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.map-section .legend {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+/* An Objective card's head: its proof ring beside the title. */
+.objective-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.objective-head-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.objective-head .proof-ring::before {
+  background: var(--card);
+}
+
+.objective-head + .fold,
+.objective-head + .prose-text {
+  margin-bottom: 14px;
+}
+
+.section .checklist {
+  margin-top: 14px;
+}
+
+.seance-disclosure {
+  margin-top: 14px;
+}
+
+.pulse-grid {
+  gap: 20px;
+}
+
+.page-dash > .as-of {
+  margin-top: -8px;
+}
+
+.account-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The feed as a page: its own header is the top band. */
+.feed-card .feed-header {
+  display: none;
+}
+
+.feed-card .feed-list {
+  gap: 8px;
+}
+
+.feed-card .feed-item {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--card-inset);
+}
+
+.feed-card .feed-item + .feed-item {
+  border-top: 1px solid var(--line);
+}
+
+.next .stepper {
+  margin-top: 16px;
+}
+
+.next .status-line {
+  margin-top: 14px;
+}
+
+.next .status-next {
+  margin-top: 6px;
+}
+
+.pipe-title {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 4px;
+}
+
+.row-main > .badge {
+  justify-self: start;
+  width: fit-content;
+}
+
+.stitch-page-sides {
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 0.8fr) minmax(0, 1fr);
+}
+
+.stitch-subject code {
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .stitch-page-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stitch-subject code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ---------- Phones ---------- */
+
+.card-head {
+  flex-wrap: wrap;
+}
+
+.mini-card {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .card-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meter-bar {
+    width: 40px;
+  }
+
+  .stepper-title {
+    font-size: 0.72rem;
+    overflow-wrap: normal;
+    hyphens: auto;
+  }
+
+  /* Only the step it stands at keeps its name on screen; the rest stay
+     readable to assistive technology. */
+  .stepper-item:not(.stepper-current, .stepper-blocked) .stepper-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@container (max-width: 460px) {
+  .pipe-title {
+    justify-content: flex-start;
+  }
+}
+
+.mini-cards {
+  grid-template-columns: minmax(0, 1fr);
+}

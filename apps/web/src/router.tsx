@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { ApiError } from "./api/client";
 import { parseBoardSearch } from "./board/filters";
-import { BoltIcon } from "./components/icons";
+import { LogoMark } from "./components/Logo";
 import { Account } from "./routes/Account";
 import { BellTower } from "./routes/BellTower";
 import { Blueprints } from "./routes/Blueprints";
@@ -41,7 +41,7 @@ function Root() {
   if (session.isPending) {
     return (
       <div className="splash" role="status">
-        <BoltIcon size={36} />
+        <LogoMark size={48} className="splash-mark" />
         <span>Charging the Lab…</span>
       </div>
     );

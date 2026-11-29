@@ -4,14 +4,8 @@ import { DropdownMenu } from "radix-ui";
 import { type ReactNode, useState } from "react";
 import { notificationsQuery, projectsQuery } from "../api/queries";
 import type { Human, UUID } from "../api/types";
-import {
-  BoltIcon,
-  ChevronIcon,
-  FlaskIcon,
-  KeyboardIcon,
-  PersonIcon,
-  SearchIcon,
-} from "../components/icons";
+import { ChevronIcon, FlaskIcon, KeyboardIcon, PersonIcon, SearchIcon } from "../components/icons";
+import { LogoMark, Wordmark } from "../components/Logo";
 import { Avatar } from "../components/ui";
 import { LABELS } from "../labels";
 import { projectIdFromSlug, projectSlug } from "../names/directory";
@@ -80,11 +74,10 @@ export function AppShell({ human, children }: { human: Human; children: ReactNod
       </a>
       <header className="topbar">
         <Link to="/" className="brand" aria-label="Conn Lab home">
-          <span className="brand-mark" aria-hidden="true">
-            <BoltIcon size={18} />
-          </span>
-          <span className="wordmark" aria-hidden="true">
-            conn lab
+          <LogoMark size={32} />
+          <span className="brand-words" aria-hidden="true">
+            <Wordmark height={19} />
+            <span className="brand-lab">Lab</span>
           </span>
         </Link>
         <ProjectSwitcher currentId={projectId} />

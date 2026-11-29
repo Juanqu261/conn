@@ -209,3 +209,60 @@ export const ExternalIcon = (props: IconProps) => (
     <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
   </Icon>
 );
+
+export const TerminalIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <rect x="2.5" y="4" width="19" height="16" rx="2" />
+    <path d="m6.5 9 3 3-3 3M12 15h5" />
+  </Icon>
+);
+
+export const ScreenIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <rect x="2.5" y="4" width="19" height="13" rx="2" />
+    <path d="M8 21h8M12 17v4" />
+  </Icon>
+);
+
+export const ScalesIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 3v18M7 21h10M4 7h16" />
+    <path d="m4 7-2.5 6a3 3 0 0 0 5 0zM20 7l-2.5 6a3 3 0 0 0 5 0z" />
+  </Icon>
+);
+
+export const ReviewIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" />
+    <path d="M14 3v5h5M8.5 14l2.5 2.5 4.5-5" />
+  </Icon>
+);
+
+export const ArrowRightIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M4 12h15M13 6l6 6-6 6" />
+  </Icon>
+);
+
+export const ClockIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </Icon>
+);
+
+export const BranchIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="6" cy="5.5" r="2.2" />
+    <circle cx="6" cy="18.5" r="2.2" />
+    <circle cx="18" cy="8" r="2.2" />
+    <path d="M6 7.7v8.6M18 10.2c0 4-6 3-11 6.4" />
+  </Icon>
+);
+
+export const CommitIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="12" cy="12" r="3.5" />
+    <path d="M2 12h6.5M15.5 12H22" />
+  </Icon>
+);

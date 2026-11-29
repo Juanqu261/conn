@@ -2,8 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { apiGet } from "../api/client";
 import { projectsQuery, seancePaths, sessionQuery } from "../api/queries";
+import { ClockIcon, FlaskIcon } from "../components/icons";
+import { PageTop } from "../components/page";
 import { useDocumentTitle } from "../components/title";
 import { Avatar } from "../components/ui";
+import { LABELS } from "../labels";
 import { useSession } from "../session";
 import {
   lastProject,
@@ -33,18 +36,29 @@ export function Account() {
   )?.project;
 
   return (
-    <div className="page page-narrow">
-      <header className="page-header account-header">
-        <Avatar human={human} size={56} />
-        <div>
-          <h1 className="page-title">@{human?.github_login}</h1>
-          {session.data && (
-            <p className="muted">
-              Signed in to Conn Lab until {new Date(session.data.expires_at).toLocaleString()}
-            </p>
-          )}
-        </div>
-      </header>
+    <div className="page page-narrow page-dash">
+      <PageTop
+        label={LABELS.account}
+        title={
+          <span className="account-title">
+            <Avatar human={human} size={48} />@{human?.github_login}
+          </span>
+        }
+        facts={[
+          {
+            key: "session",
+            icon: <ClockIcon size={16} />,
+            text: session.data
+              ? `Signed in to Conn Lab until ${new Date(session.data.expires_at).toLocaleString()}`
+              : "Reading your session…",
+          },
+          {
+            key: "projects",
+            icon: <FlaskIcon size={16} />,
+            text: `${projects.data?.projects.length ?? 0} Projects you belong to`,
+          },
+        ]}
+      />
 
       <section className="section" aria-labelledby="ids-heading">
         <h2 id="ids-heading" className="section-title">

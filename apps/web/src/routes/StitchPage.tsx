@@ -2,7 +2,15 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { collisionContextQuery, decisionQuery, proposalsQuery } from "../api/queries";
-import type { ConflictContextPack, IntentRevision, SemanticClaim } from "../api/types";
+import type {
+  CollisionState,
+  ConflictContextPack,
+  IntentRevision,
+  SemanticClaim,
+} from "../api/types";
+import { type Milestone, Stepper } from "../components/flow";
+import { ClockIcon, FlaskIcon, StitchIcon } from "../components/icons";
+import { NextPanel, PageTop, StitchPair } from "../components/page";
 import { useDocumentTitle } from "../components/title";
 import {
   Avatar,
@@ -10,7 +18,6 @@ import {
   formatRelative,
   OutcomeBadge,
   RelativeTime,
-  ThemedLabel,
 } from "../components/ui";
 import { LABELS } from "../labels";
 import { type Names, RULE_LABELS, summaryLine } from "../names/directory";
@@ -44,7 +51,7 @@ export function StitchPage() {
   );
 
   return (
-    <div className="page">
+    <div className="page page-dash">
       <QueryState query={context} what="this stitch">
         {() => {
           const pack = context.data;
@@ -52,31 +59,70 @@ export function StitchPage() {
           const collision = pack.collision;
           return (
             <>
-              <header className="specimen-header">
-                <p className="eyebrow">
-                  <ThemedLabel label={LABELS.stitch} />
-                </p>
-                <h1 className="page-title">
-                  {RULE_LABELS[collision.rule_id] ?? collision.rule_id}
-                </h1>
-                <p className="specimen-meta">
-                  <CollisionBadge state={collision.state} /> {SEVERITY_LABELS[collision.severity]}{" "}
-                  severity · confidence {collision.confidence.toFixed(2)} · opened{" "}
-                  <RelativeTime value={collision.created_at} /> · governed by {pack.objective.title}{" "}
-                  rev {pack.objective.revision}
-                </p>
-                {decidable(collision.state) && (
-                  <div className="specimen-actions">
-                    <button
-                      type="button"
-                      className="button button-primary"
-                      onClick={() => setDeciding(true)}
-                    >
-                      Decide…
-                    </button>
-                  </div>
-                )}
-              </header>
+              <PageTop
+                label={LABELS.stitch}
+                title={RULE_LABELS[collision.rule_id] ?? collision.rule_id}
+                facts={[
+                  {
+                    key: "state",
+                    icon: <StitchIcon size={16} />,
+                    tone: collision.state === "open" ? "warning" : undefined,
+                    text: (
+                      <>
+                        <CollisionBadge state={collision.state} />{" "}
+                        {SEVERITY_LABELS[collision.severity]} severity ·{" "}
+                        {Math.round(collision.confidence * 100)}% confidence
+                      </>
+                    ),
+                  },
+                  {
+                    key: "opened",
+                    icon: <ClockIcon size={16} />,
+                    text: (
+                      <>
+                        Opened <RelativeTime value={collision.created_at} />
+                      </>
+                    ),
+                  },
+                  {
+                    key: "objective",
+                    icon: <FlaskIcon size={16} />,
+                    text: `Governed by ${pack.objective.title} rev ${pack.objective.revision}`,
+                  },
+                ]}
+                aside={
+                  <NextPanel
+                    pill={decidable(collision.state) ? "Your next step" : "Where it stands"}
+                    quiet={!decidable(collision.state)}
+                    title={
+                      collision.state === "open"
+                        ? "Read both sides, then decide"
+                        : collision.state === "under_review"
+                          ? "Settle the review"
+                          : collision.state === "stale"
+                            ? "Replaced by a newer revision"
+                            : "Closed by a human decision"
+                    }
+                    footer={
+                      decidable(collision.state) && (
+                        <button
+                          type="button"
+                          className="button button-primary"
+                          onClick={() => setDeciding(true)}
+                        >
+                          Decide…
+                        </button>
+                      )
+                    }
+                  >
+                    <StitchPair collision={collision} names={names} />
+                    <Stepper
+                      label="Where this stitch stands"
+                      milestones={stitchMilestones(collision.state)}
+                    />
+                  </NextPanel>
+                }
+              />
 
               <Sides pack={pack} names={names} />
 
@@ -118,6 +164,25 @@ export function StitchPage() {
       </QueryState>
     </div>
   );
+}
+
+function stitchMilestones(state: CollisionState): Milestone[] {
+  const order = ["Detected", "Reviewed", "Decided"];
+  const at = state === "open" ? 1 : state === "under_review" ? 2 : state === "stale" ? -1 : 3;
+  return order.map((title, index) => ({
+    key: title,
+    title,
+    state:
+      state === "stale"
+        ? index === 0
+          ? "done"
+          : "todo"
+        : index < at
+          ? "done"
+          : index === at
+            ? "current"
+            : "todo",
+  }));
 }
 
 /** Both Intents side by side; matched subjects are drawn as stitches between their claims. */
