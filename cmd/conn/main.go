@@ -17,6 +17,7 @@ import (
 	"github.com/Juanqu261/conn/internal/analyzer"
 	"github.com/Juanqu261/conn/internal/application"
 	"github.com/Juanqu261/conn/internal/auth/github"
+	"github.com/Juanqu261/conn/internal/bridge"
 	"github.com/Juanqu261/conn/internal/cli"
 	"github.com/Juanqu261/conn/internal/credentials"
 	"github.com/Juanqu261/conn/internal/devenv"
@@ -151,16 +152,50 @@ func serve(ctx context.Context, cfg cli.ServerConfig, log *slog.Logger) error {
 	// the server.
 	go postgres.ListenEvents(ctx, pool, web.Streams, log)
 
+	bridges, err := bridgeSettings(cfg, web, log)
+	if err != nil {
+		return err
+	}
+	projects := &application.Projects{Store: postgres.ProjectStore{Pool: pool}, Bridges: bridges}
+	if bridges.Keys != nil && bridges.LabURL != "" {
+		// One delivery worker per instance; it stops with the server.
+		worker := &bridge.Worker{Store: application.BridgeDeliveries{Projects: projects}, Keys: bridges.Keys, Sender: bridges.Sender, Log: log}
+		go worker.Run(ctx)
+	}
+
 	githubAPI := &github.API{HTTP: httpclient.NewHTTPClient(), Endpoints: github.Production}
 	handler := httpapi.NewHandler(httpapi.Config{
 		Ready:          ready,
 		Auth:           &application.Auth{Store: postgres.AuthStore{Pool: pool}, VerifyToken: githubAPI.Verify},
-		Projects:       &application.Projects{Store: postgres.ProjectStore{Pool: pool}},
+		Projects:       projects,
 		GitHubClientID: cfg.GitHubClientID,
 		Web:            web,
 		Log:            log,
 	})
 	return httpapi.Serve(ctx, cfg.ListenAddress, handler, log)
+}
+
+// bridgeSettings builds the outbound bridge configuration (decision 0014).
+// Without CONN_SECRET_KEY or CONN_PUBLIC_URL, bridges are unavailable and no
+// worker runs; the Séance and the Bell tower work either way.
+func bridgeSettings(cfg cli.ServerConfig, web httpapi.WebConfig, log *slog.Logger) (application.BridgeSettings, error) {
+	settings := application.BridgeSettings{}
+	if web.PublicURL != nil {
+		settings.LabURL = web.PublicURL.String()
+	}
+	if cfg.SecretKey.IsZero() {
+		log.Warn("CONN_SECRET_KEY is not set; Slack and Discord bridges are unavailable")
+		return settings, nil
+	}
+	keys, err := bridge.ParseKeyring(cfg.SecretKey, cfg.SecretKeyPrevious)
+	if err != nil {
+		return settings, err
+	}
+	settings.Keys = keys
+	if settings.LabURL == "" {
+		log.Warn("CONN_PUBLIC_URL is not set; Slack and Discord bridges are unavailable because messages link to Conn Lab")
+	}
+	return settings, nil
 }
 
 // webConfig builds Conn Lab's configuration (decision 0013). Browser sign-in

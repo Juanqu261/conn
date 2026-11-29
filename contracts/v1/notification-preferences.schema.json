@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:notification-preferences",
+  "title": "NotificationPreferences",
+  "description": "The signed-in Human's notification kinds and muted threads in one Project. Visible only to that Human.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project_id", "kinds", "muted_thread_ids"],
+  "properties": {
+    "project_id": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "kinds": {
+      "description": "The kinds this Human receives.",
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "mention",
+          "reply",
+          "collision_opened",
+          "collision_state",
+          "proposal",
+          "combination_failing",
+          "charter_assigned",
+          "bridge_paused"
+        ]
+      }
+    },
+    "muted_thread_ids": {
+      "type": "array",
+      "maxItems": 500,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+      }
+    }
+  }
+}

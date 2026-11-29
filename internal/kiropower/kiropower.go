@@ -30,7 +30,7 @@ import (
 
 // Version is the power's semantic version. Raise it by hand whenever any
 // rendered file changes; the committed .digest enforces it.
-const Version = "1.0.0"
+const Version = "1.1.0"
 
 // MinimumConnVersion is the oldest stamped conn release the power supports.
 // A source build without a version stamp reports "dev".

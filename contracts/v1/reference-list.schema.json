@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:reference-list",
+  "title": "ReferenceList",
+  "description": "The threads elsewhere in the Project whose visible comments reference one record (Mentioned in).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project_id", "target", "threads"],
+  "properties": {
+    "project_id": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "target": {
+      "$ref": "urn:conn:schema:v1:thread-view#/$defs/reference"
+    },
+    "threads": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["thread_id", "anchor", "comment_count", "last_at"],
+        "properties": {
+          "thread_id": {
+            "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+          },
+          "anchor": {
+            "$ref": "urn:conn:schema:v1:thread-view#/$defs/anchor"
+          },
+          "comment_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "last_at": {
+            "$ref": "urn:conn:schema:v1:common#/$defs/timestamp"
+          }
+        }
+      }
+    }
+  }
+}

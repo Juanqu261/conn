@@ -1,10 +1,18 @@
 import { type ReactNode, useState } from "react";
 import type { UUID } from "../api/types";
-import { BoltIcon, FlaskIcon, JarIcon, PersonIcon, StitchIcon } from "../components/icons";
+import {
+  BellIcon,
+  BoltIcon,
+  FlaskIcon,
+  JarIcon,
+  PersonIcon,
+  StitchIcon,
+} from "../components/icons";
 import { EmptyState, LiveDot, RelativeTime, ThemedLabel } from "../components/ui";
 import { describeEvent, FAMILY_LABELS, type Family, type Segment } from "../feed/sentences";
 import { LABELS } from "../labels";
 import { useProjectData } from "../project";
+import { describeNotification } from "../seance/notifications";
 import { useProjectStream } from "../stream/ProjectStream";
 
 const FAMILY_ICONS: Record<Family, ReactNode> = {
@@ -12,6 +20,7 @@ const FAMILY_ICONS: Record<Family, ReactNode> = {
   stitches: <StitchIcon size={16} />,
   evidence: <JarIcon size={16} />,
   planning: <BoltIcon size={16} />,
+  discussion: <BellIcon size={16} />,
   project: <PersonIcon size={16} />,
 };
 
@@ -19,7 +28,7 @@ const FAMILIES = Object.keys(FAMILY_LABELS) as Family[];
 
 /** The Lightning feed: one sentence per committed event, newest first. */
 export function FeedPanel({ projectId, compact = false }: { projectId: UUID; compact?: boolean }) {
-  const { status, entries } = useProjectStream();
+  const { status, entries, notifications } = useProjectStream();
   const { names } = useProjectData(projectId);
   const [hidden, setHidden] = useState<ReadonlySet<Family>>(new Set());
 
@@ -61,6 +70,28 @@ export function FeedPanel({ projectId, compact = false }: { projectId: UUID; com
           </button>
         ))}
       </fieldset>
+      {notifications.length > 0 && (
+        <section className="feed-for-you" aria-label="For you">
+          <h3 className="feed-for-you-title">
+            <BellIcon size={14} /> For you
+          </h3>
+          <ol className="feed-list" aria-live="polite" aria-relevant="additions">
+            {notifications.slice(0, 5).map((notification) => (
+              <li key={notification.notification_id} className="feed-item tone-alive fresh">
+                <span className="feed-icon">
+                  <BellIcon size={16} />
+                </span>
+                <span className="feed-text">
+                  <Sentence segments={describeNotification(notification, names)} />
+                  <span className="feed-time">
+                    <RelativeTime value={notification.created_at} />
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       {lines.length === 0 ? (
         <EmptyState
           title={entries.length === 0 ? "No sparks yet." : "Nothing in the chosen families."}

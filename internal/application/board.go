@@ -24,44 +24,9 @@ func (p *Projects) BoardAs(ctx context.Context, reader Reader, projectID uuid.UU
 		if err := reader.authorize(ctx, tx, projectID); err != nil {
 			return err
 		}
-		intents, err := tx.Intents(ctx, projectID)
+		snapshot, err := loadBoardSnapshot(ctx, tx, projectID, now, windowDays)
 		if err != nil {
 			return err
-		}
-		collisions, err := tx.OpenCollisions(ctx, projectID)
-		if err != nil {
-			return err
-		}
-		analyzed, err := tx.AnalyzedRevisions(ctx, projectID)
-		if err != nil {
-			return err
-		}
-		released, err := tx.IntentReleases(ctx, projectID, now.Add(-time.Duration(windowDays)*24*time.Hour))
-		if err != nil {
-			return err
-		}
-		snapshot := board.Snapshot{
-			Now: now, WindowDays: windowDays, Intents: intents, ReleasedAt: released,
-			Collisions: collisions, Analyzed: analyzed, Objectives: map[board.ObjectiveRef]protocol.Objective{},
-		}
-		for _, intent := range intents {
-			if intent.Status == "superseded" {
-				continue
-			}
-			ref := board.ObjectiveRef{ID: intent.IntentRevision.ObjectiveID, Revision: intent.IntentRevision.ObjectiveRevision}
-			if _, loaded := snapshot.Objectives[ref]; loaded {
-				continue
-			}
-			objective, err := tx.ObjectiveRevision(ctx, projectID, ref.ID, ref.Revision)
-			if err != nil {
-				return err
-			}
-			snapshot.Objectives[ref] = objective
-			evidence, err := tx.EvidenceReferences(ctx, projectID, ref.ID, ref.Revision)
-			if err != nil {
-				return err
-			}
-			snapshot.Evidence = append(snapshot.Evidence, evidence...)
 		}
 		if result.AsOfEvent, err = tx.LastEvent(ctx, projectID); err != nil {
 			return err
@@ -70,6 +35,52 @@ func (p *Projects) BoardAs(ctx context.Context, reader Reader, projectID uuid.UU
 		return validateRecord(result.Data)
 	})
 	return result, err
+}
+
+// loadBoardSnapshot loads everything the lane rules read, in the caller's
+// transaction. The board view and the "It's alive!" bridge both use it, so
+// a bridged lane change is the lane the Lab shows.
+func loadBoardSnapshot(ctx context.Context, tx Tx, projectID uuid.UUID, now time.Time, windowDays int) (board.Snapshot, error) {
+	intents, err := tx.Intents(ctx, projectID)
+	if err != nil {
+		return board.Snapshot{}, err
+	}
+	collisions, err := tx.OpenCollisions(ctx, projectID)
+	if err != nil {
+		return board.Snapshot{}, err
+	}
+	analyzed, err := tx.AnalyzedRevisions(ctx, projectID)
+	if err != nil {
+		return board.Snapshot{}, err
+	}
+	released, err := tx.IntentReleases(ctx, projectID, now.Add(-time.Duration(windowDays)*24*time.Hour))
+	if err != nil {
+		return board.Snapshot{}, err
+	}
+	snapshot := board.Snapshot{
+		Now: now, WindowDays: windowDays, Intents: intents, ReleasedAt: released,
+		Collisions: collisions, Analyzed: analyzed, Objectives: map[board.ObjectiveRef]protocol.Objective{},
+	}
+	for _, intent := range intents {
+		if intent.Status == "superseded" {
+			continue
+		}
+		ref := board.ObjectiveRef{ID: intent.IntentRevision.ObjectiveID, Revision: intent.IntentRevision.ObjectiveRevision}
+		if _, loaded := snapshot.Objectives[ref]; loaded {
+			continue
+		}
+		objective, err := tx.ObjectiveRevision(ctx, projectID, ref.ID, ref.Revision)
+		if err != nil {
+			return board.Snapshot{}, err
+		}
+		snapshot.Objectives[ref] = objective
+		evidence, err := tx.EvidenceReferences(ctx, projectID, ref.ID, ref.Revision)
+		if err != nil {
+			return board.Snapshot{}, err
+		}
+		snapshot.Evidence = append(snapshot.Evidence, evidence...)
+	}
+	return snapshot, nil
 }
 
 // CollisionsInStateAs lists the most recent collisions of one state to an

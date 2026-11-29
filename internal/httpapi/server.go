@@ -62,6 +62,7 @@ func NewHandler(cfg Config) http.Handler {
 	registerVerificationRoutes(mux, cfg)
 	registerReviewRoutes(mux, cfg)
 	registerWebRoutes(mux, cfg)
+	registerSeanceRoutes(mux, cfg)
 	mux.HandleFunc("/v1/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, log, http.StatusNotFound, "not_found", "No such Conn API route.")
 	})

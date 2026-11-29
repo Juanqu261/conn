@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { DropdownMenu } from "radix-ui";
 import { type ReactNode, useState } from "react";
-import { projectsQuery } from "../api/queries";
+import { notificationsQuery, projectsQuery } from "../api/queries";
 import type { Human, UUID } from "../api/types";
 import {
   BoltIcon,
@@ -54,6 +54,9 @@ export function AppShell({ human, children }: { human: Human; children: ReactNod
     (entry) => entry.project.project_id === projectId,
   )?.project;
   const slug = project ? projectSlug(project.project_id, project.name) : params.project;
+  // The unread count is the signed-in Human's own and shown only to them.
+  const bell = useQuery({ ...notificationsQuery(projectId), enabled: Boolean(projectId) });
+  const unread = bell.data?.unread_count ?? 0;
 
   useShortcuts({
     palette: () => setPaletteOpen(true),
@@ -104,6 +107,7 @@ export function AppShell({ human, children }: { human: Human; children: ReactNod
               text={view.text}
               title={view.label.plain}
               exact={Boolean(view.exact)}
+              badge={view.to === "/p/$project/bell" && unread > 0 ? unread : undefined}
             />
           ))
         ) : (
@@ -148,6 +152,7 @@ function RailLink({
   text,
   title,
   exact,
+  badge,
 }: {
   to: "/" | ProjectPath | "/account";
   slug?: string | undefined;
@@ -155,7 +160,14 @@ function RailLink({
   text: string;
   title: string;
   exact?: boolean;
+  badge?: number | undefined;
 }) {
+  const count = badge ? (
+    <span className="rail-badge">
+      <span aria-hidden="true">{badge > 99 ? "99+" : badge}</span>
+      <span className="sr-only">{badge} unread</span>
+    </span>
+  ) : null;
   const link =
     to !== "/" && to !== "/account" ? (
       <Link
@@ -168,6 +180,7 @@ function RailLink({
       >
         {icon}
         <span>{text}</span>
+        {count}
       </Link>
     ) : (
       <Link

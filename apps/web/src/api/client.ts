@@ -110,6 +110,15 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<Envelope
   return envelope;
 }
 
+/** Sends an unsafe request that may answer 204, such as PATCH or DELETE. */
+export async function apiSend<T>(
+  method: "PATCH" | "PUT" | "DELETE" | "POST",
+  path: string,
+  body?: unknown,
+): Promise<Envelope<T> | undefined> {
+  return request<T>(method, path, body);
+}
+
 /** Reads a generated text document, such as review packet Markdown. */
 export async function apiGetText(path: string): Promise<{ text: string; asOfEvent: number }> {
   const response = await send("GET", path, undefined, "text/markdown");

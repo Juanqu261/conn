@@ -55,7 +55,7 @@ Each Intent has a **Specimen** page shaped like a pull request: lane and reason,
 
 ### Decisions in the browser
 
-The Lab records exactly two kinds of human decision, with the same authority as `conn app`; every other write stays in `conn app` and the CLI.
+The Lab records exactly two kinds of human decision, with the same authority as `conn app`. Its only other writes are discussion, your own notification state, and bridges (below); everything else stays in `conn app` and the CLI.
 
 - **Collision decisions.** On **Stitches** (`g s`), drag an Open or Under review card onto Under review, Resolved, or Dismissed, or focus a card and press `d`. The review dialog shows both Intents at their exact revisions, the matched subjects, the rule, every proposal with its author and whether an agent wrote it, the latest pair check, and only the decision kinds valid for that column, none preselected. A rationale is required. The decision carries the revisions and state you reviewed; if either Intent or the collision changed meanwhile, Conn records nothing, the dialog shows what changed, and you decide again. Each **Stitch** page shows both sides with their claims, proposals, decision history, pair checks, and the `conn verify-pair` command.
 - **Your own Charter.** On **Blueprints** (`g w`), the assignee of a pending Charter can accept or reject it after reading the immutable snapshot and what acceptance activates. Nobody can decide another Human's Charter, from any client.
@@ -66,7 +66,7 @@ Browser decisions pass the exact `Origin` and `X-Conn-CSRF` checks before anythi
 
 The **Stitch Map** (`g m`) draws active Intents clustered by Objective and their collisions as edges: dashed for open, dotted for under review, solid for resolved, faded for dismissed, with a marker for a failing pair check. A subject layer adds the matched subjects; focusing an Intent shows it and its neighbours; selecting a node or edge opens its page. A keyboard list and a table view show the same items, and a banner says when the graph leaves items out. **Pulse** (`g p`) charts every Project-insights measure for 7, 30, or 90 days with a table beside each chart, and shows "Not enough data yet" below five samples. It contains no person.
 
-Keyboard: `Ctrl K` or `⌘ K` searches the Lab, `g` then `o`, `b`, `s`, `m`, `w`, `p`, `f`, or `a` opens a view, `d` decides the focused stitch, and `?` lists shortcuts.
+Keyboard: `Ctrl K` or `⌘ K` searches the Lab, `g` then `o`, `b`, `s`, `m`, `w`, `p`, `f`, `n`, or `a` opens a view, `d` decides the focused stitch, and `?` lists shortcuts.
 
 If GitHub says *"The redirect_uri is not associated with this application"*, the OAuth app's callback URL does not match the Lab's address. The sign-in page, the `conn server` log, and `conn doctor` each show the exact URL to register.
 
@@ -76,6 +76,33 @@ To serve the Lab from a built `conn` instead of `pnpm dev`, build the web app fi
 pnpm build
 go build -o conn.exe ./cmd/conn
 ```
+
+### Séance and bridges
+
+Every Objective, Intent, stitch, and Blueprint revision has one **Séance**: a discussion thread on the record itself, so the reasoning behind a decision stays where `/conn-resolve`, the Specimen page, and a reviewer already look (decision 0014). It is a tab on the Specimen page, a section on each Stitch page, and a fold-out under each Objective and Blueprint revision on **Blueprints**. The timeline interleaves comments with what happened to the record, in the Lightning feed's words: revisions, analyses, evidence, collisions, proposals (shown in full, labelled non-binding and agent-authored where an agent wrote them), pair checks, Charter decisions, and decisions, which are drawn apart from comments and say that they, not any comment, set the stitch state.
+
+- **No authority.** A comment never decides a stitch, accepts a Charter, or approves anything.
+- **Writing.** Comments are Markdown of at most 8,000 characters with one level of replies. Type `@` to mention a Project member and `#` to reference an Objective, Intent, or stitch; Conn stores them by ID and shows current names. The Lab renders an allowlist of Markdown with no HTML, images, or iframes, and links open with `rel="noopener noreferrer nofollow"`. Text that looks like a credential (a `conn_ci_` token, a GitHub token, a private key, a webhook URL) needs a confirmation. There are no attachments.
+- **History.** Edits keep every version ("(edited)" opens them). A delete leaves a tombstone with the author and time, and replies stay. A Project owner can hide a comment with a reason, and any owner can unhide it. Conn keeps comments, versions, and tombstones for the life of the Project. **Account** exports everything you wrote as JSON.
+- **The Bell tower** (`g n`) is your own inbox: you are notified when someone mentions you or replies to you, when a stitch opens or changes state on your Intent, when a proposal or a failing pair check lands on such a stitch, when a Cell Charter is assigned to you, and, as an owner, when a bridge pauses. Nobody is notified of their own actions. Choose kinds there, mute a thread from its Séance, and mark one, several, or all notifications read. Only you see them; the rail shows your unread count, and new ones appear in your own feed under **For you**.
+- **Agents read, never write.** `read_thread` gives an agent the latest 50 entries of a thread, bounded to 32,000 characters, with every comment labelled as human discussion quoted as data. Work context reports only how many comments arrived since the agent's last sync on its Intent and stitches, and the names of those threads. Agents cannot post, edit, delete, hide, or react, and hooks never read threads.
+
+**Bridges** post Conn events into the team's Slack or Discord, with a link back to the Lab, and never read from either. On **Bell tower → Slack and Discord bridges**, a Project owner adds a webhook and chooses what it posts: a stitch opens, a stitch is decided, a pair check fails, an Intent is ready for review ("It's alive!", once per revision, by the board's own lane rules), an Objective revision is published, or a Cell Charter is decided.
+
+- **Slack:** create an app at api.slack.com, turn on **Incoming Webhooks**, add one for the channel, and paste its `https://hooks.slack.com/services/…` URL.
+- **Discord:** in the channel's settings, open **Integrations → Webhooks → New Webhook** and paste its `https://discord.com/api/webhooks/…` URL.
+- Conn accepts no other host. It stores the URL encrypted, shows only the host and last four characters, and never logs it. Owners can send a test message, pause, resume, change event kinds, replace the URL, or delete the bridge; each change is a Project event.
+- **Messages** contain names, the event sentence, and an **Open in Conn Lab** link, never comment bodies, proposal or rationale text, claims beyond the matched subjects, or identifiers in visible text. Discord messages ping nobody.
+- **Delivery** happens from `conn server`: each message is sent at most once on success and retried at most three times (after 1, 5, and 30 minutes). Five failed attempts in a row pause the bridge and ring owners' Bell towers; messages wait while a bridge is paused.
+
+Bridges need `CONN_PUBLIC_URL` and `CONN_SECRET_KEY`, 32 random bytes in base64, held only by `conn server`:
+
+```powershell
+openssl rand -base64 32   # or: [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$env:CONN_SECRET_KEY = "<the new key>"
+```
+
+To rotate it, set the new key as `CONN_SECRET_KEY` and the old one in `CONN_SECRET_KEY_PREVIOUS` (comma-separated for several). Each stored URL is re-encrypted under the new key on its next delivery; once every bridge has delivered, or after replacing their URLs, drop the old key. Without `CONN_SECRET_KEY` the Séance and Bell tower still work and the bridges page says why bridges are unavailable.
 
 ## Install the Conn power
 

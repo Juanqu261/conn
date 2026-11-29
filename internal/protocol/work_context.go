@@ -21,6 +21,7 @@ type WorkContext struct {
 	Updates                    []EventEnvelope          `json:"updates"`
 	ContinuationAfter          *int64                   `json:"continuation_after,omitempty"`
 	KnownUnknowns              []string                 `json:"known_unknowns"`
+	Discussion                 *WorkContextDiscussion   `json:"discussion,omitempty"`
 	AsOfEvent                  int64                    `json:"as_of_event"`
 }
 

@@ -6,7 +6,7 @@ import type { Names } from "../names/directory";
 // the name directory, and an unresolved name falls back to a labelled
 // placeholder rather than an identifier.
 
-export type Family = "intents" | "stitches" | "evidence" | "planning" | "project";
+export type Family = "intents" | "stitches" | "evidence" | "planning" | "discussion" | "project";
 export type Tone = "neutral" | "warning" | "failing" | "alive";
 
 /** A sentence is text with emphasized names and monospace references. */
@@ -23,6 +23,7 @@ export const FAMILY_LABELS: Record<Family, string> = {
   stitches: "Collisions and decisions",
   evidence: "Evidence",
   planning: "Planning",
+  discussion: "Discussion",
   project: "Project",
 };
 
@@ -36,6 +37,7 @@ export function familyOf(eventType: string): Family {
     return "stitches";
   }
   if (eventType.startsWith("evidence.")) return "evidence";
+  if (eventType.startsWith("comment.")) return "discussion";
   if (
     eventType.startsWith("objective.") ||
     eventType.startsWith("blueprint.") ||
@@ -249,8 +251,81 @@ export function describeEvent(event: EventEnvelope, names: Names): FeedLine {
         " revoked a CI credential for ",
         { code: names.repository(str(payload.repository_id)) },
       ]);
+    case "comment.posted":
+      return line([
+        actor,
+        str(payload.parent_comment_id) ? " replied in the séance of " : " wrote in the séance of ",
+        ...anchorSegments(payload, names),
+      ]);
+    case "comment.edited":
+      return line([
+        actor,
+        " edited a comment in the séance of ",
+        ...anchorSegments(payload, names),
+      ]);
+    case "comment.deleted":
+      return line([
+        actor,
+        " deleted a comment in the séance of ",
+        ...anchorSegments(payload, names),
+      ]);
+    case "comment.hidden":
+      return line([actor, " hid a comment in the séance of ", ...anchorSegments(payload, names)]);
+    case "comment.unhidden":
+      return line([actor, " unhid a comment in the séance of ", ...anchorSegments(payload, names)]);
+    case "bridge.added":
+      return line([actor, ` added a ${bridgeName(payload)} bridge`]);
+    case "bridge.updated": {
+      const change = str(payload.change);
+      const what =
+        change === "resumed"
+          ? " resumed"
+          : change === "url"
+            ? " replaced the webhook of"
+            : " changed what is posted by";
+      return line([actor, `${what} the ${bridgeName(payload)} bridge`]);
+    }
+    case "bridge.paused":
+      return str(payload.reason) === "failures"
+        ? line(
+            [`The ${bridgeName(payload)} bridge paused after repeated delivery failures`],
+            "failing",
+          )
+        : line([actor, ` paused the ${bridgeName(payload)} bridge`], "warning");
+    case "bridge.removed":
+      return line([actor, ` removed the ${bridgeName(payload)} bridge`]);
     default:
       return line(["Something happened: ", { code: event.event_type }]);
+  }
+}
+
+function bridgeName(payload: Record<string, unknown>): string {
+  return payload.kind === "discord" ? "Discord" : payload.kind === "slack" ? "Slack" : "chat";
+}
+
+/** The record a thread is attached to, by its current name. */
+export function anchorSegments(payload: Record<string, unknown>, names: Names): Segment[] {
+  const id = str(payload.anchor_id);
+  switch (str(payload.anchor_kind)) {
+    case "intent":
+      return [{ name: `“${names.intent(id)}”` }];
+    case "objective":
+      return [{ name: `“${names.objective(id)}”` }];
+    case "collision": {
+      const collision = names.collision(id);
+      return collision
+        ? [
+            "the stitch between ",
+            { name: `“${names.intent(collision.left_intent_id)}”` },
+            " and ",
+            { name: `“${names.intent(collision.right_intent_id)}”` },
+          ]
+        : ["a stitch"];
+    }
+    case "blueprint_revision":
+      return [`Blueprint revision ${num(payload.anchor_revision) ?? "?"}`];
+    default:
+      return ["a record"];
   }
 }
 

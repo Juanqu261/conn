@@ -26,7 +26,7 @@ import (
 
 // Version is the extension's semantic version. Raise it whenever a rendered
 // file changes, so Spec Kit sees an update.
-const Version = "1.0.0"
+const Version = "1.1.0"
 
 // ID is the Spec Kit extension ID; commands are speckit.<ID>.<name>.
 const ID = "conn"

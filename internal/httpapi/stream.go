@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"bufio"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -28,6 +29,10 @@ const (
 // clients keep pull-by-cursor. Every page re-reads through the same
 // membership check as GET /events, and the session is re-checked at each
 // heartbeat, so sign-out ends the stream within one interval.
+//
+// The stream also carries the signed-in Human's own new Bell tower
+// notifications as named notification messages (decision 0014). They are
+// not Project events and never reach another Human's stream.
 func registerStreamRoute(mux *http.ServeMux, cfg Config) {
 	log, projects, streams := cfg.Log, cfg.Projects, cfg.Web.Streams
 	backlog := cfg.Web.StreamBacklog
@@ -112,6 +117,9 @@ func registerStreamRoute(mux *http.ServeMux, cfg Config) {
 		}
 
 		token, _ := browserSessionCookie(r)
+		// Notifications for events before the connect are already in the
+		// Bell tower the Lab loaded.
+		notified := cursor
 		heartbeat := time.NewTicker(streamHeartbeat)
 		defer heartbeat.Stop()
 		expiry := time.NewTimer(time.Until(s.ExpiresAt))
@@ -140,6 +148,27 @@ func registerStreamRoute(mux *http.ServeMux, cfg Config) {
 				}
 				if len(page.Data) < streamPage {
 					break
+				}
+			}
+			if cursor > notified {
+				notes, err := projects.NotificationsAfter(r.Context(), s.Human.HumanID, projectID, notified, cursor)
+				if err != nil {
+					if r.Context().Err() == nil {
+						log.Warn("notification stream read failed", "error", err)
+					}
+					return
+				}
+				for _, note := range notes {
+					data, err := json.Marshal(note)
+					if err != nil {
+						log.Error("stream notification failed to encode", "error", err)
+						return
+					}
+					fmt.Fprintf(out, "event: notification\ndata: %s\n\n", data)
+				}
+				notified = cursor
+				if len(notes) > 0 && !send() {
+					return
 				}
 			}
 			select {

@@ -151,7 +151,7 @@ func TestMCPStdio(t *testing.T) {
 	}
 	slices.Sort(names)
 	// No tool creates credentials, runs checks, or runs pair verification.
-	if want := []string{"analyze_intent", "attach_evidence", "check_collisions", "check_updates", "install_ci_check", "list_concepts", "list_projects", "login", "logout", "preview_ci_check", "propose_resolution", "publish_intent", "read_blueprint", "read_conflict_context", "read_my_charter", "read_objective", "read_radar", "read_review_packet", "read_work_context", "release_intent", "remove_ci_check", "revise_intent", "select_project", "session_status", "suggest_claims"}; !slices.Equal(names, want) {
+	if want := []string{"analyze_intent", "attach_evidence", "check_collisions", "check_updates", "install_ci_check", "list_concepts", "list_projects", "login", "logout", "preview_ci_check", "propose_resolution", "publish_intent", "read_blueprint", "read_conflict_context", "read_my_charter", "read_objective", "read_radar", "read_review_packet", "read_thread", "read_work_context", "release_intent", "remove_ci_check", "revise_intent", "select_project", "session_status", "suggest_claims"}; !slices.Equal(names, want) {
 		t.Fatalf("tools %v, want %v", names, want)
 	}
 	listedPrompts, err := session.ListPrompts(ctx, nil)

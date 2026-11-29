@@ -161,6 +161,18 @@
         "other"
       ]
     },
+    "threadAnchorKind": {
+      "description": "The record kinds a Séance thread may attach to (decision 0014).",
+      "enum": ["objective", "intent", "collision", "blueprint_revision"]
+    },
+    "commentMarkdown": {
+      "description": "Untrusted Markdown of one comment. Renderers must sanitize it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000,
+      "allOf": [{ "$ref": "#/$defs/noNul" }],
+      "pattern": "[^\\t\\n\\v\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]"
+    },
     "evidenceState": {
       "enum": ["passing", "failing", "missing", "stale", "inaccessible", "unknown"]
     },

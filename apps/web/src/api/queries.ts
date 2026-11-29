@@ -3,21 +3,29 @@ import { apiGet, apiGetText } from "./client";
 import type {
   BlueprintRevisionView,
   BoardView,
+  BridgeList,
   CollisionList,
   CollisionState,
+  CommentVersionList,
   ConflictContextPack,
   EvidenceReferenceList,
   IntentList,
   IntentView,
+  NotificationList,
+  NotificationPreferences,
   Objective,
   ProjectInsights,
   ProjectList,
   ProjectMemberList,
   ProjectStatus,
   RadarView,
+  ReferenceKind,
+  ReferenceList,
   ResolutionDecision,
   ResolutionProposalList,
   ReviewPacket,
+  ThreadAnchor,
+  ThreadView,
   UUID,
   WebLabStatus,
   WebSession,
@@ -40,7 +48,10 @@ export type ProjectQueryKind =
   | "collisions"
   | "status"
   | "plans"
-  | "insights";
+  | "insights"
+  | "thread"
+  | "bridges"
+  | "preferences";
 
 export const projectKey = (kind: ProjectQueryKind, projectId: UUID) => [kind, projectId] as const;
 
@@ -221,3 +232,81 @@ export const eventsPath = (projectId: UUID, after: number, limit: number) =>
 
 export const streamPath = (projectId: UUID, after: number) =>
   path(projectId, `/events/stream?after=${after}`);
+
+// ---------- the Séance and the Bell tower (decision 0014) ----------
+
+const anchorQuery = (anchor: ThreadAnchor) =>
+  `anchor_kind=${anchor.kind}&anchor_id=${id(anchor.id)}${
+    anchor.revision ? `&anchor_revision=${anchor.revision}` : ""
+  }`;
+
+export const anchorKey = (anchor: ThreadAnchor) =>
+  [anchor.kind, anchor.id, anchor.revision ?? 0] as const;
+
+/** One record's timeline; before pages to older entries. */
+export const threadQuery = (projectId: UUID, anchor: ThreadAnchor, before?: number) =>
+  queryOptions({
+    queryKey: [...projectKey("thread", projectId), ...anchorKey(anchor), before ?? 0] as const,
+    queryFn: async () =>
+      (
+        await apiGet<ThreadView>(
+          path(projectId, `/threads?${anchorQuery(anchor)}${before ? `&before=${before}` : ""}`),
+        )
+      ).data,
+  });
+
+export const commentVersionsQuery = (projectId: UUID, commentId: UUID) =>
+  queryOptions({
+    queryKey: [...projectKey("thread", projectId), "versions", commentId] as const,
+    queryFn: async () =>
+      (await apiGet<CommentVersionList>(path(projectId, `/comments/${id(commentId)}/versions`)))
+        .data,
+  });
+
+export const mentionedInQuery = (projectId: UUID, kind: ReferenceKind, recordId: UUID) =>
+  queryOptions({
+    queryKey: [...projectKey("thread", projectId), "mentioned-in", kind, recordId] as const,
+    queryFn: async () =>
+      (await apiGet<ReferenceList>(path(projectId, `/references/${kind}/${id(recordId)}`))).data,
+  });
+
+/** The signed-in Human's own notifications; never another Human's. */
+export const notificationsQuery = (projectId?: UUID) =>
+  queryOptions({
+    queryKey: ["notifications", projectId ?? "all"] as const,
+    queryFn: async () =>
+      (
+        await apiGet<NotificationList>(
+          `/v1/notifications${projectId ? `?project_id=${id(projectId)}` : ""}`,
+        )
+      ).data,
+    refetchInterval: 60_000,
+  });
+
+export const preferencesQuery = (projectId: UUID) =>
+  queryOptions({
+    queryKey: projectKey("preferences", projectId),
+    queryFn: async () =>
+      (await apiGet<NotificationPreferences>(path(projectId, "/notification-preferences"))).data,
+  });
+
+export const bridgesQuery = (projectId: UUID) =>
+  queryOptions({
+    queryKey: projectKey("bridges", projectId),
+    queryFn: async () => (await apiGet<BridgeList>(path(projectId, "/bridges"))).data,
+    retry: false,
+  });
+
+export const seancePaths = {
+  comments: (projectId: UUID) => path(projectId, "/threads/comments"),
+  comment: (projectId: UUID, commentId: UUID) => path(projectId, `/comments/${id(commentId)}`),
+  hide: (projectId: UUID, commentId: UUID) => path(projectId, `/comments/${id(commentId)}/hide`),
+  unhide: (projectId: UUID, commentId: UUID) =>
+    path(projectId, `/comments/${id(commentId)}/unhide`),
+  preferences: (projectId: UUID) => path(projectId, "/notification-preferences"),
+  bridges: (projectId: UUID) => path(projectId, "/bridges"),
+  bridge: (projectId: UUID, bridgeId: UUID) => path(projectId, `/bridges/${id(bridgeId)}`),
+  testBridge: (projectId: UUID, bridgeId: UUID) => path(projectId, `/bridges/${id(bridgeId)}/test`),
+  notifications: "/v1/notifications",
+  export: "/v1/me/comments/export",
+};

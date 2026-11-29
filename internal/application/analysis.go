@@ -34,7 +34,7 @@ func (p *Projects) AttachStaticAnalysisAtRevision(ctx context.Context, actor, pr
 	}
 	now := p.now()
 	var result Result[protocol.IntentView]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		participant, err := tx.ParticipantByID(ctx, projectID, participantID)
 		if err != nil {
 			return err

@@ -43,7 +43,7 @@ func (p *Projects) writeIntent(ctx context.Context, actor, projectID, participan
 	}
 
 	var result Result[protocol.IntentView]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		participant, err := tx.ParticipantByID(ctx, projectID, participantID)
 		if err != nil {
 			return err
@@ -144,7 +144,7 @@ func (p *Projects) writeIntent(ctx context.Context, actor, projectID, participan
 func (p *Projects) ReleaseIntent(ctx context.Context, actor, projectID, participantID, intentID uuid.UUID) (Result[protocol.IntentView], error) {
 	var result Result[protocol.IntentView]
 	now := p.now()
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		participant, err := tx.ParticipantByID(ctx, projectID, participantID)
 		if err != nil {
 			return err

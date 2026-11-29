@@ -32,7 +32,7 @@ func (p *Projects) RecordCombinationCheck(ctx context.Context, actor, projectID,
 		return Result[protocol.CombinationCheck]{}, err
 	}
 	var result Result[protocol.CombinationCheck]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		participant, err := tx.ParticipantByID(ctx, projectID, participantID)
 		if err != nil {
 			return err

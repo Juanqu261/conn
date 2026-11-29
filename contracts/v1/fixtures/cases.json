@@ -4869,14 +4869,18 @@
       "name": "web stream resync names the cursor",
       "schema": "urn:conn:schema:v1:web-stream-resync",
       "valid": true,
-      "document": { "as_of_event": 1284 }
+      "document": {
+        "as_of_event": 1284
+      }
     },
     {
       "name": "web stream resync rejects a zero cursor",
       "schema": "urn:conn:schema:v1:web-stream-resync",
       "valid": false,
       "at": "/as_of_event",
-      "document": { "as_of_event": 0 }
+      "document": {
+        "as_of_event": 0
+      }
     },
     {
       "name": "board view accepts every lane in display order",
@@ -5433,6 +5437,923 @@
         "state": "archived",
         "collisions": [],
         "truncated": false
+      }
+    },
+    {
+      "name": "thread-view accepts a timeline with an event, a comment, and a tombstoned reply",
+      "schema": "urn:conn:schema:v1:thread-view",
+      "valid": true,
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "thread_id": "019a8f00-0030-7000-8000-000000000001",
+        "anchor": {
+          "kind": "collision",
+          "id": "019a8f00-0010-7000-8000-000000000001"
+        },
+        "entries": [
+          {
+            "kind": "event",
+            "event_sequence": 40,
+            "event": {
+              "project_id": "019a8f00-0001-7000-8000-000000000001",
+              "event_sequence": 40,
+              "event_id": "019a8f00-0042-7000-8000-000000000002",
+              "event_type": "collision.opened",
+              "entity_type": "collision",
+              "entity_id": "019a8f00-0010-7000-8000-000000000001",
+              "actor_human_id": "019a8f00-0000-7000-8000-00000000000b",
+              "occurred_at": "2026-11-28T10:15:00Z",
+              "payload": {}
+            }
+          },
+          {
+            "kind": "comment",
+            "event_sequence": 41,
+            "comment": {
+              "comment_id": "019a8f00-0031-7000-8000-000000000001",
+              "thread_id": "019a8f00-0030-7000-8000-000000000001",
+              "author_human_id": "019a8f00-0000-7000-8000-00000000000a",
+              "state": "visible",
+              "version": 1,
+              "edited": false,
+              "body_markdown": "The refund flow only reads `status`; can you keep it? <@human:019a8f00-0000-7000-8000-00000000000b>",
+              "mentions": ["019a8f00-0000-7000-8000-00000000000b"],
+              "references": [
+                {
+                  "kind": "intent",
+                  "id": "019a8f00-0006-7000-8000-000000000001"
+                }
+              ],
+              "created_at": "2026-11-28T10:15:00Z",
+              "updated_at": "2026-11-28T10:15:00Z"
+            }
+          },
+          {
+            "kind": "comment",
+            "event_sequence": 43,
+            "comment": {
+              "comment_id": "019a8f00-0031-7000-8000-000000000002",
+              "thread_id": "019a8f00-0030-7000-8000-000000000001",
+              "parent_comment_id": "019a8f00-0031-7000-8000-000000000001",
+              "author_human_id": "019a8f00-0000-7000-8000-00000000000b",
+              "state": "deleted",
+              "version": 2,
+              "edited": true,
+              "mentions": [],
+              "references": [],
+              "created_at": "2026-11-28T10:15:00Z",
+              "updated_at": "2026-11-28T10:15:00Z"
+            }
+          }
+        ],
+        "comment_count": 2,
+        "viewer": {
+          "role": "member",
+          "muted": false
+        }
+      }
+    },
+    {
+      "name": "thread-view rejects a body on a deleted comment",
+      "schema": "urn:conn:schema:v1:thread-view",
+      "valid": false,
+      "at": "/entries/2/comment",
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "thread_id": "019a8f00-0030-7000-8000-000000000001",
+        "anchor": {
+          "kind": "collision",
+          "id": "019a8f00-0010-7000-8000-000000000001"
+        },
+        "entries": [
+          {
+            "kind": "event",
+            "event_sequence": 40,
+            "event": {
+              "project_id": "019a8f00-0001-7000-8000-000000000001",
+              "event_sequence": 40,
+              "event_id": "019a8f00-0042-7000-8000-000000000002",
+              "event_type": "collision.opened",
+              "entity_type": "collision",
+              "entity_id": "019a8f00-0010-7000-8000-000000000001",
+              "actor_human_id": "019a8f00-0000-7000-8000-00000000000b",
+              "occurred_at": "2026-11-28T10:15:00Z",
+              "payload": {}
+            }
+          },
+          {
+            "kind": "comment",
+            "event_sequence": 41,
+            "comment": {
+              "comment_id": "019a8f00-0031-7000-8000-000000000001",
+              "thread_id": "019a8f00-0030-7000-8000-000000000001",
+              "author_human_id": "019a8f00-0000-7000-8000-00000000000a",
+              "state": "visible",
+              "version": 1,
+              "edited": false,
+              "body_markdown": "The refund flow only reads `status`; can you keep it? <@human:019a8f00-0000-7000-8000-00000000000b>",
+              "mentions": ["019a8f00-0000-7000-8000-00000000000b"],
+              "references": [
+                {
+                  "kind": "intent",
+                  "id": "019a8f00-0006-7000-8000-000000000001"
+                }
+              ],
+              "created_at": "2026-11-28T10:15:00Z",
+              "updated_at": "2026-11-28T10:15:00Z"
+            }
+          },
+          {
+            "kind": "comment",
+            "event_sequence": 43,
+            "comment": {
+              "comment_id": "019a8f00-0031-7000-8000-000000000002",
+              "thread_id": "019a8f00-0030-7000-8000-000000000001",
+              "parent_comment_id": "019a8f00-0031-7000-8000-000000000001",
+              "author_human_id": "019a8f00-0000-7000-8000-00000000000b",
+              "state": "deleted",
+              "version": 2,
+              "edited": true,
+              "mentions": [],
+              "references": [],
+              "created_at": "2026-11-28T10:15:00Z",
+              "updated_at": "2026-11-28T10:15:00Z",
+              "body_markdown": "still here"
+            }
+          }
+        ],
+        "comment_count": 2,
+        "viewer": {
+          "role": "member",
+          "muted": false
+        }
+      }
+    },
+    {
+      "name": "thread-view rejects a comment entry that also carries an event",
+      "schema": "urn:conn:schema:v1:thread-view",
+      "valid": false,
+      "at": "/entries/1",
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "thread_id": "019a8f00-0030-7000-8000-000000000001",
+        "anchor": {
+          "kind": "collision",
+          "id": "019a8f00-0010-7000-8000-000000000001"
+        },
+        "entries": [
+          {
+            "kind": "event",
+            "event_sequence": 40,
+            "event": {
+              "project_id": "019a8f00-0001-7000-8000-000000000001",
+              "event_sequence": 40,
+              "event_id": "019a8f00-0042-7000-8000-000000000002",
+              "event_type": "collision.opened",
+              "entity_type": "collision",
+              "entity_id": "019a8f00-0010-7000-8000-000000000001",
+              "actor_human_id": "019a8f00-0000-7000-8000-00000000000b",
+              "occurred_at": "2026-11-28T10:15:00Z",
+              "payload": {}
+            }
+          },
+          {
+            "kind": "comment",
+            "event_sequence": 41,
+            "comment": {
+              "comment_id": "019a8f00-0031-7000-8000-000000000001",
+              "thread_id": "019a8f00-0030-7000-8000-000000000001",
+              "author_human_id": "019a8f00-0000-7000-8000-00000000000a",
+              "state": "visible",
+              "version": 1,
+              "edited": false,
+              "body_markdown": "The refund flow only reads `status`; can you keep it? <@human:019a8f00-0000-7000-8000-00000000000b>",
+              "mentions": ["019a8f00-0000-7000-8000-00000000000b"],
+              "references": [
+                {
+                  "kind": "intent",
+                  "id": "019a8f00-0006-7000-8000-000000000001"
+                }
+              ],
+              "created_at": "2026-11-28T10:15:00Z",
+              "updated_at": "2026-11-28T10:15:00Z"
+            },
+            "event": {
+              "project_id": "019a8f00-0001-7000-8000-000000000001",
+              "event_sequence": 40,
+              "event_id": "019a8f00-0042-7000-8000-000000000002",
+              "event_type": "collision.opened",
+              "entity_type": "collision",
+              "entity_id": "019a8f00-0010-7000-8000-000000000001",
+              "actor_human_id": "019a8f00-0000-7000-8000-00000000000b",
+              "occurred_at": "2026-11-28T10:15:00Z",
+              "payload": {}
+            }
+          },
+          {
+            "kind": "comment",
+            "event_sequence": 43,
+            "comment": {
+              "comment_id": "019a8f00-0031-7000-8000-000000000002",
+              "thread_id": "019a8f00-0030-7000-8000-000000000001",
+              "parent_comment_id": "019a8f00-0031-7000-8000-000000000001",
+              "author_human_id": "019a8f00-0000-7000-8000-00000000000b",
+              "state": "deleted",
+              "version": 2,
+              "edited": true,
+              "mentions": [],
+              "references": [],
+              "created_at": "2026-11-28T10:15:00Z",
+              "updated_at": "2026-11-28T10:15:00Z"
+            }
+          }
+        ],
+        "comment_count": 2,
+        "viewer": {
+          "role": "member",
+          "muted": false
+        }
+      }
+    },
+    {
+      "name": "thread-view accepts an empty thread on a Blueprint revision",
+      "schema": "urn:conn:schema:v1:thread-view",
+      "valid": true,
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "anchor": {
+          "kind": "blueprint_revision",
+          "id": "019a8f00-0003-7000-8000-000000000001",
+          "revision": 2
+        },
+        "entries": [],
+        "comment_count": 0,
+        "viewer": {
+          "role": "owner",
+          "muted": false
+        }
+      }
+    },
+    {
+      "name": "comment-input accepts a reply",
+      "schema": "urn:conn:schema:v1:comment-input",
+      "valid": true,
+      "document": {
+        "anchor": {
+          "kind": "intent",
+          "id": "019a8f00-0006-7000-8000-000000000001"
+        },
+        "parent_comment_id": "019a8f00-0031-7000-8000-000000000001",
+        "body_markdown": "Yes, keeping `status`."
+      }
+    },
+    {
+      "name": "comment-input rejects a body over 8,000 characters",
+      "schema": "urn:conn:schema:v1:comment-input",
+      "valid": false,
+      "at": "/body_markdown",
+      "document": {
+        "anchor": {
+          "kind": "intent",
+          "id": "019a8f00-0006-7000-8000-000000000001"
+        },
+        "body_markdown": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "comment-input rejects a Blueprint revision anchor without a revision",
+      "schema": "urn:conn:schema:v1:comment-input",
+      "valid": false,
+      "at": "/anchor",
+      "document": {
+        "anchor": {
+          "kind": "blueprint_revision",
+          "id": "019a8f00-0003-7000-8000-000000000001"
+        },
+        "body_markdown": "Which cell owns refunds?"
+      }
+    },
+    {
+      "name": "comment-input rejects a revision on an Intent anchor",
+      "schema": "urn:conn:schema:v1:comment-input",
+      "valid": false,
+      "at": "/anchor",
+      "document": {
+        "anchor": {
+          "kind": "intent",
+          "id": "019a8f00-0006-7000-8000-000000000001",
+          "revision": 3
+        },
+        "body_markdown": "Hello"
+      }
+    },
+    {
+      "name": "comment-edit-input accepts a confirmed sensitive edit",
+      "schema": "urn:conn:schema:v1:comment-edit-input",
+      "valid": true,
+      "document": {
+        "expected_version": 1,
+        "body_markdown": "Rotated the token.",
+        "confirm_sensitive": true
+      }
+    },
+    {
+      "name": "comment-moderation-input accepts a reason",
+      "schema": "urn:conn:schema:v1:comment-moderation-input",
+      "valid": true,
+      "document": {
+        "reason": "Contains a customer email address."
+      }
+    },
+    {
+      "name": "comment-version-list accepts two versions",
+      "schema": "urn:conn:schema:v1:comment-version-list",
+      "valid": true,
+      "document": {
+        "comment_id": "019a8f00-0031-7000-8000-000000000001",
+        "state": "visible",
+        "versions": [
+          {
+            "version": 1,
+            "body_markdown": "First",
+            "created_at": "2026-11-28T10:15:00Z"
+          },
+          {
+            "version": 2,
+            "body_markdown": "Second",
+            "created_at": "2026-11-28T10:21:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reference-list accepts a Mentioned in entry",
+      "schema": "urn:conn:schema:v1:reference-list",
+      "valid": true,
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "target": {
+          "kind": "intent",
+          "id": "019a8f00-0006-7000-8000-000000000001"
+        },
+        "threads": [
+          {
+            "thread_id": "019a8f00-0030-7000-8000-000000000001",
+            "anchor": {
+              "kind": "collision",
+              "id": "019a8f00-0010-7000-8000-000000000001"
+            },
+            "comment_count": 1,
+            "last_at": "2026-11-28T10:15:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "notification-list accepts one unread mention",
+      "schema": "urn:conn:schema:v1:notification-list",
+      "valid": true,
+      "document": {
+        "notifications": [
+          {
+            "notification_id": "019a8f00-0041-7000-8000-000000000001",
+            "project_id": "019a8f00-0001-7000-8000-000000000001",
+            "kind": "mention",
+            "event_sequence": 41,
+            "actor_human_id": "019a8f00-0000-7000-8000-00000000000a",
+            "subject": {
+              "kind": "collision",
+              "id": "019a8f00-0010-7000-8000-000000000001"
+            },
+            "thread_id": "019a8f00-0030-7000-8000-000000000001",
+            "comment_id": "019a8f00-0031-7000-8000-000000000001",
+            "created_at": "2026-11-28T10:15:00Z"
+          }
+        ],
+        "unread_count": 1
+      }
+    },
+    {
+      "name": "notification-read-input accepts marking all read in one Project",
+      "schema": "urn:conn:schema:v1:notification-read-input",
+      "valid": true,
+      "document": {
+        "read": true,
+        "all": true,
+        "project_id": "019a8f00-0001-7000-8000-000000000001"
+      }
+    },
+    {
+      "name": "notification-read-input rejects both IDs and all",
+      "schema": "urn:conn:schema:v1:notification-read-input",
+      "valid": false,
+      "at": "",
+      "document": {
+        "read": true,
+        "all": true,
+        "notification_ids": ["019a8f00-0041-7000-8000-000000000001"]
+      }
+    },
+    {
+      "name": "notification-preferences accepts kinds and a muted thread",
+      "schema": "urn:conn:schema:v1:notification-preferences",
+      "valid": true,
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "kinds": ["mention", "reply"],
+        "muted_thread_ids": ["019a8f00-0030-7000-8000-000000000001"]
+      }
+    },
+    {
+      "name": "notification-preferences rejects an unknown kind",
+      "schema": "urn:conn:schema:v1:notification-preferences",
+      "valid": false,
+      "at": "/kinds/0",
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "kinds": ["typing"],
+        "muted_thread_ids": []
+      }
+    },
+    {
+      "name": "bridge accepts a paused Slack bridge without its URL",
+      "schema": "urn:conn:schema:v1:bridge",
+      "valid": true,
+      "document": {
+        "bridge_id": "019a8f00-0040-7000-8000-000000000001",
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "kind": "slack",
+        "url_hint": "hooks.slack.com …x9Qz",
+        "event_kinds": ["collision_opened", "collision_decided"],
+        "state": "paused",
+        "paused_reason": "failures",
+        "consecutive_failures": 5,
+        "created_by_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "created_at": "2026-11-28T10:15:00Z",
+        "updated_at": "2026-11-28T10:15:00Z",
+        "recent_attempts": [
+          {
+            "attempted_at": "2026-11-28T10:15:00Z",
+            "outcome": "failed",
+            "http_status": 404,
+            "error_class": "http"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bridge rejects a webhook URL",
+      "schema": "urn:conn:schema:v1:bridge",
+      "valid": false,
+      "at": "",
+      "document": {
+        "bridge_id": "019a8f00-0040-7000-8000-000000000001",
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "kind": "slack",
+        "url_hint": "hooks.slack.com …x9Qz",
+        "event_kinds": ["collision_opened", "collision_decided"],
+        "state": "paused",
+        "paused_reason": "failures",
+        "consecutive_failures": 5,
+        "created_by_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "created_at": "2026-11-28T10:15:00Z",
+        "updated_at": "2026-11-28T10:15:00Z",
+        "recent_attempts": [
+          {
+            "attempted_at": "2026-11-28T10:15:00Z",
+            "outcome": "failed",
+            "http_status": 404,
+            "error_class": "http"
+          }
+        ],
+        "url": "https://hooks.slack.com/services/T000/B000/XXXX"
+      }
+    },
+    {
+      "name": "bridge rejects a paused bridge without a reason",
+      "schema": "urn:conn:schema:v1:bridge",
+      "valid": false,
+      "at": "",
+      "document": {
+        "bridge_id": "019a8f00-0040-7000-8000-000000000001",
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "kind": "slack",
+        "url_hint": "hooks.slack.com …x9Qz",
+        "event_kinds": ["collision_opened", "collision_decided"],
+        "state": "paused",
+        "consecutive_failures": 5,
+        "created_by_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "created_at": "2026-11-28T10:15:00Z",
+        "updated_at": "2026-11-28T10:15:00Z",
+        "recent_attempts": [
+          {
+            "attempted_at": "2026-11-28T10:15:00Z",
+            "outcome": "failed",
+            "http_status": 404,
+            "error_class": "http"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bridge-list accepts an available list",
+      "schema": "urn:conn:schema:v1:bridge-list",
+      "valid": true,
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "available": true,
+        "bridges": [
+          {
+            "bridge_id": "019a8f00-0040-7000-8000-000000000001",
+            "project_id": "019a8f00-0001-7000-8000-000000000001",
+            "kind": "discord",
+            "url_hint": "discord.com …aB12",
+            "event_kinds": ["collision_opened", "collision_decided"],
+            "state": "active",
+            "consecutive_failures": 0,
+            "created_by_human_id": "019a8f00-0000-7000-8000-00000000000a",
+            "created_at": "2026-11-28T10:15:00Z",
+            "updated_at": "2026-11-28T10:15:00Z",
+            "recent_attempts": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "bridge-input accepts a Discord webhook",
+      "schema": "urn:conn:schema:v1:bridge-input",
+      "valid": true,
+      "document": {
+        "url": "https://discord.com/api/webhooks/123456789/abcdefghijklmnop",
+        "event_kinds": ["intent_alive"]
+      }
+    },
+    {
+      "name": "bridge-input rejects an unknown event kind",
+      "schema": "urn:conn:schema:v1:bridge-input",
+      "valid": false,
+      "at": "/event_kinds/0",
+      "document": {
+        "url": "https://discord.com/api/webhooks/123456789/abcdefghijklmnop",
+        "event_kinds": ["comment_posted"]
+      }
+    },
+    {
+      "name": "bridge-update-input accepts a resume",
+      "schema": "urn:conn:schema:v1:bridge-update-input",
+      "valid": true,
+      "document": {
+        "state": "active"
+      }
+    },
+    {
+      "name": "bridge-update-input rejects an empty change",
+      "schema": "urn:conn:schema:v1:bridge-update-input",
+      "valid": false,
+      "at": "",
+      "document": {}
+    },
+    {
+      "name": "bridge-test-result accepts a refused delivery",
+      "schema": "urn:conn:schema:v1:bridge-test-result",
+      "valid": true,
+      "document": {
+        "delivered": false,
+        "http_status": 403,
+        "error_class": "http"
+      }
+    },
+    {
+      "name": "comment-export accepts one comment with its versions",
+      "schema": "urn:conn:schema:v1:comment-export",
+      "valid": true,
+      "document": {
+        "human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "exported_at": "2026-11-28T10:15:00Z",
+        "comments": [
+          {
+            "project_id": "019a8f00-0001-7000-8000-000000000001",
+            "thread_id": "019a8f00-0030-7000-8000-000000000001",
+            "anchor": {
+              "kind": "collision",
+              "id": "019a8f00-0010-7000-8000-000000000001"
+            },
+            "comment_id": "019a8f00-0031-7000-8000-000000000001",
+            "state": "deleted",
+            "created_at": "2026-11-28T10:15:00Z",
+            "versions": [
+              {
+                "version": 1,
+                "body_markdown": "Gone but exported",
+                "created_at": "2026-11-28T10:15:00Z"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "event-envelope accepts a body-free comment.posted event",
+      "schema": "urn:conn:schema:v1:event-envelope",
+      "valid": true,
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "event_sequence": 41,
+        "event_id": "019a8f00-0042-7000-8000-000000000001",
+        "event_type": "comment.posted",
+        "entity_type": "comment",
+        "entity_id": "019a8f00-0031-7000-8000-000000000001",
+        "actor_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "occurred_at": "2026-11-28T10:15:00Z",
+        "payload": {
+          "thread_id": "019a8f00-0030-7000-8000-000000000001",
+          "anchor_kind": "collision",
+          "anchor_id": "019a8f00-0010-7000-8000-000000000001",
+          "version": 1,
+          "length": 61
+        }
+      }
+    },
+    {
+      "name": "event-envelope rejects a comment body in a comment event payload",
+      "schema": "urn:conn:schema:v1:event-envelope",
+      "valid": false,
+      "at": "/payload",
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "event_sequence": 41,
+        "event_id": "019a8f00-0042-7000-8000-000000000001",
+        "event_type": "comment.posted",
+        "entity_type": "comment",
+        "entity_id": "019a8f00-0031-7000-8000-000000000001",
+        "actor_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "occurred_at": "2026-11-28T10:15:00Z",
+        "payload": {
+          "thread_id": "019a8f00-0030-7000-8000-000000000001",
+          "anchor_kind": "collision",
+          "anchor_id": "019a8f00-0010-7000-8000-000000000001",
+          "version": 1,
+          "length": 61,
+          "body_markdown": "leaked"
+        }
+      }
+    },
+    {
+      "name": "event-envelope accepts a bridge paused by failures",
+      "schema": "urn:conn:schema:v1:event-envelope",
+      "valid": true,
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "event_sequence": 50,
+        "event_id": "019a8f00-0042-7000-8000-000000000003",
+        "event_type": "bridge.paused",
+        "entity_type": "bridge",
+        "entity_id": "019a8f00-0040-7000-8000-000000000001",
+        "actor_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "occurred_at": "2026-11-28T10:15:00Z",
+        "payload": {
+          "kind": "slack",
+          "reason": "failures"
+        }
+      }
+    },
+    {
+      "name": "event-envelope rejects a webhook URL in a bridge event payload",
+      "schema": "urn:conn:schema:v1:event-envelope",
+      "valid": false,
+      "at": "/payload",
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "event_sequence": 50,
+        "event_id": "019a8f00-0042-7000-8000-000000000003",
+        "event_type": "bridge.paused",
+        "entity_type": "bridge",
+        "entity_id": "019a8f00-0040-7000-8000-000000000001",
+        "actor_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "occurred_at": "2026-11-28T10:15:00Z",
+        "payload": {
+          "kind": "slack",
+          "reason": "failures",
+          "url": "https://hooks.slack.com/services/T/B/X"
+        }
+      }
+    },
+    {
+      "name": "work-context accepts a discussion summary without bodies",
+      "schema": "urn:conn:schema:v1:work-context",
+      "valid": true,
+      "document": {
+        "project": {
+          "project_id": "019a8f00-0001-7000-8000-000000000001",
+          "name": "Checkout reliability",
+          "role": "member"
+        },
+        "reader": {
+          "human": {
+            "human_id": "019a8f00-0000-7000-8000-00000000000b",
+            "github_user_id": 424242,
+            "github_login": "octo-reviewer"
+          },
+          "participant": {
+            "participant_id": "019a8f00-0011-7000-8000-000000000011",
+            "project_id": "019a8f00-0001-7000-8000-000000000001",
+            "human_id": "019a8f00-0000-7000-8000-00000000000b",
+            "adapter_kind": "kiro",
+            "local_session_ref": "kiro-session-1",
+            "display_label": "Checkout retry cell",
+            "created_at": "2026-11-22T09:00:00Z"
+          }
+        },
+        "selection": {
+          "source": "repository_match",
+          "repository_match": {
+            "repository_id": "019a8f00-0010-7000-8000-000000000010",
+            "canonical_remote": "github.com/acme/checkout"
+          }
+        },
+        "focus": {
+          "objective": {
+            "objective_id": "019a8f00-0002-7000-8000-000000000001",
+            "project_id": "019a8f00-0001-7000-8000-000000000001",
+            "revision": 2,
+            "title": "Make checkout retries safe",
+            "overview_markdown": "Preserve idempotency while retrying transient failures.",
+            "accountable_human_id": "019a8f00-0000-7000-8000-00000000000a",
+            "key_points": [
+              {
+                "key": "retry-idempotency",
+                "kind": "acceptance_criterion",
+                "statement": "A repeated checkout request creates at most one charge."
+              }
+            ],
+            "created_at": "2026-11-22T08:00:00Z"
+          },
+          "blueprint": {
+            "blueprint_id": "019a8f00-0003-7000-8000-000000000001",
+            "revision": 3,
+            "status": "active",
+            "objective_id": "019a8f00-0002-7000-8000-000000000001",
+            "objective_revision": 2
+          },
+          "own_charters": [
+            {
+              "charter": {
+                "cell_id": "019a8f00-0004-7000-8000-000000000002",
+                "accountable_human_id": "019a8f00-0000-7000-8000-00000000000b",
+                "title": "Retry behavior",
+                "overview_markdown": "Implement retry behavior without changing charge ownership.",
+                "objective_point_refs": ["retry-idempotency"],
+                "boundary_points": [
+                  {
+                    "key": "retry-policy",
+                    "kind": "responsibility",
+                    "statement": "Own retry classification and backoff behavior."
+                  }
+                ]
+              },
+              "decision": "accept"
+            }
+          ],
+          "selected_intent": {
+            "intent_id": "019a8f00-0012-7000-8000-000000000012",
+            "project_id": "019a8f00-0001-7000-8000-000000000001",
+            "participant_id": "019a8f00-0011-7000-8000-000000000011",
+            "revision": 2,
+            "objective_id": "019a8f00-0002-7000-8000-000000000001",
+            "objective_revision": 2,
+            "blueprint_id": "019a8f00-0003-7000-8000-000000000001",
+            "blueprint_revision": 3,
+            "charter_id": "019a8f00-0004-7000-8000-000000000002",
+            "repository_id": "019a8f00-0010-7000-8000-000000000010",
+            "base_revision_ref": "abcdef1",
+            "branch_ref": "retry-idempotency",
+            "summary_markdown": "Adjust retry classification and preserve idempotency.",
+            "assumptions": ["The charge API keeps its existing idempotency contract."],
+            "created_at": "2026-11-22T09:12:00Z"
+          }
+        },
+        "owned_active_intents": [
+          {
+            "intent_id": "019a8f00-0012-7000-8000-000000000012",
+            "project_id": "019a8f00-0001-7000-8000-000000000001",
+            "participant_id": "019a8f00-0011-7000-8000-000000000011",
+            "revision": 2,
+            "objective_id": "019a8f00-0002-7000-8000-000000000001",
+            "objective_revision": 2,
+            "blueprint_id": "019a8f00-0003-7000-8000-000000000001",
+            "blueprint_revision": 3,
+            "charter_id": "019a8f00-0004-7000-8000-000000000002",
+            "repository_id": "019a8f00-0010-7000-8000-000000000010",
+            "base_revision_ref": "abcdef1",
+            "branch_ref": "retry-idempotency",
+            "summary_markdown": "Adjust retry classification and preserve idempotency.",
+            "assumptions": ["The charge API keeps its existing idempotency contract."],
+            "created_at": "2026-11-22T09:12:00Z"
+          }
+        ],
+        "related_collisions": [
+          {
+            "collision_id": "019a8f00-0016-7000-8000-000000000016",
+            "project_id": "019a8f00-0001-7000-8000-000000000001",
+            "left_intent_id": "019a8f00-0012-7000-8000-000000000012",
+            "left_intent_revision": 2,
+            "right_intent_id": "019a8f00-0013-7000-8000-000000000013",
+            "right_intent_revision": 1,
+            "rule_id": "contract_producer_consumer",
+            "severity": "amber",
+            "confidence": 0.9,
+            "state": "open",
+            "matching_claim_refs": [
+              "019a8f00-0014-7000-8000-000000000014",
+              "019a8f00-0015-7000-8000-000000000015"
+            ],
+            "matched_subjects": ["contract:typescript:src/payments/retry.ts/shouldRetryCharge"],
+            "explanation_markdown": "Both Intents affect the retry contract.",
+            "created_at": "2026-11-22T09:15:00Z"
+          }
+        ],
+        "acceptance_evidence_coverage": [
+          {
+            "objective_id": "019a8f00-0002-7000-8000-000000000001",
+            "objective_revision": 2,
+            "acceptance_key": "retry-idempotency",
+            "state": "missing",
+            "evidence_refs": []
+          }
+        ],
+        "updates": [
+          {
+            "project_id": "019a8f00-0001-7000-8000-000000000001",
+            "event_sequence": 18,
+            "event_id": "019a8f00-0020-7000-8000-000000000020",
+            "event_type": "intent.revised",
+            "entity_type": "intent",
+            "entity_id": "019a8f00-0012-7000-8000-000000000012",
+            "actor_human_id": "019a8f00-0000-7000-8000-00000000000b",
+            "occurred_at": "2026-11-22T09:12:00Z",
+            "payload": {
+              "revision": 2
+            }
+          }
+        ],
+        "continuation_after": 18,
+        "known_unknowns": ["Additional Project updates remain after event 18."],
+        "as_of_event": 20,
+        "discussion": {
+          "new_comments": 3,
+          "threads": [
+            {
+              "anchor": {
+                "kind": "collision",
+                "id": "019a8f00-0010-7000-8000-000000000001"
+              },
+              "name": "Contract producer and consumer: Retry failed payments ⇄ Refund flow",
+              "new_comments": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "comment accepts a hidden comment with the owner-only reason",
+      "schema": "urn:conn:schema:v1:comment",
+      "valid": true,
+      "document": {
+        "comment_id": "019a8f00-0031-7000-8000-000000000001",
+        "thread_id": "019a8f00-0030-7000-8000-000000000001",
+        "author_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "state": "hidden",
+        "version": 1,
+        "edited": false,
+        "mentions": [],
+        "references": [],
+        "created_at": "2026-11-28T10:15:00Z",
+        "updated_at": "2026-11-28T10:15:00Z",
+        "hidden_by_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "hidden_reason": "Contains a customer email address."
+      }
+    },
+    {
+      "name": "comment rejects a visible comment without a body",
+      "schema": "urn:conn:schema:v1:comment",
+      "valid": false,
+      "at": "",
+      "document": {
+        "comment_id": "019a8f00-0031-7000-8000-000000000001",
+        "thread_id": "019a8f00-0030-7000-8000-000000000001",
+        "author_human_id": "019a8f00-0000-7000-8000-00000000000a",
+        "state": "visible",
+        "version": 1,
+        "edited": false,
+        "mentions": ["019a8f00-0000-7000-8000-00000000000b"],
+        "references": [
+          {
+            "kind": "intent",
+            "id": "019a8f00-0006-7000-8000-000000000001"
+          }
+        ],
+        "created_at": "2026-11-28T10:15:00Z",
+        "updated_at": "2026-11-28T10:15:00Z"
       }
     }
   ]

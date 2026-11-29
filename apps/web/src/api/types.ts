@@ -268,7 +268,14 @@ export interface ResolutionProposal {
   created_at: Timestamp;
 }
 
-export type AdapterKind = "kiro" | "mcp" | "cli" | "ci" | "github" | "other_registered_adapter";
+export type AdapterKind =
+  | "kiro"
+  | "mcp"
+  | "cli"
+  | "browser"
+  | "ci"
+  | "github"
+  | "other_registered_adapter";
 
 export interface ResolutionProposalList {
   project_id: UUID;
@@ -512,4 +519,159 @@ export interface ProjectInsights {
   undeclared_observed_changes: Ratio;
   acceptance_by_provenance: { observed_run: number; reported: number; missing: number };
   combination_checks: Array<{ outcome: CombinationOutcome; count: number }>;
+}
+
+// ---------- web-lab-seance (decision 0014) ----------
+
+export type AnchorKind = "objective" | "intent" | "collision" | "blueprint_revision";
+export type ReferenceKind = "intent" | "collision" | "objective";
+
+export interface ThreadAnchor {
+  kind: AnchorKind;
+  id: UUID;
+  revision?: number;
+}
+
+export interface RecordReference {
+  kind: ReferenceKind;
+  id: UUID;
+}
+
+export type CommentState = "visible" | "deleted" | "hidden";
+
+export interface Comment {
+  comment_id: UUID;
+  thread_id: UUID;
+  parent_comment_id?: UUID;
+  author_human_id: UUID;
+  state: CommentState;
+  version: number;
+  edited: boolean;
+  body_markdown?: string;
+  mentions: UUID[];
+  references: RecordReference[];
+  hidden_by_human_id?: UUID;
+  hidden_reason?: string;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+}
+
+export interface ThreadEntry {
+  kind: "comment" | "event";
+  event_sequence: number;
+  comment?: Comment;
+  event?: EventEnvelope;
+  proposal?: ResolutionProposal;
+  proposal_author_adapter?: AdapterKind;
+  decision?: ResolutionDecision;
+  decision_state?: CollisionState;
+}
+
+export interface ThreadView {
+  project_id: UUID;
+  thread_id?: UUID;
+  anchor: ThreadAnchor;
+  entries: ThreadEntry[];
+  older_before?: number;
+  comment_count: number;
+  viewer: { role: Role; muted: boolean };
+}
+
+export interface CommentInput {
+  anchor: ThreadAnchor;
+  parent_comment_id?: UUID;
+  body_markdown: string;
+  confirm_sensitive?: boolean;
+}
+
+export interface CommentVersionList {
+  comment_id: UUID;
+  state: CommentState;
+  versions: Array<{ version: number; body_markdown: string; created_at: Timestamp }>;
+}
+
+export interface ReferenceList {
+  project_id: UUID;
+  target: RecordReference;
+  threads: Array<{
+    thread_id: UUID;
+    anchor: ThreadAnchor;
+    comment_count: number;
+    last_at: Timestamp;
+  }>;
+}
+
+export type NotificationKind =
+  | "mention"
+  | "reply"
+  | "collision_opened"
+  | "collision_state"
+  | "proposal"
+  | "combination_failing"
+  | "charter_assigned"
+  | "bridge_paused";
+
+export interface Notification {
+  notification_id: UUID;
+  project_id: UUID;
+  kind: NotificationKind;
+  event_sequence: number;
+  actor_human_id: UUID;
+  subject: { kind: AnchorKind | "bridge"; id: UUID; revision?: number };
+  thread_id?: UUID;
+  comment_id?: UUID;
+  read_at?: Timestamp;
+  created_at: Timestamp;
+}
+
+export interface NotificationList {
+  notifications: Notification[];
+  unread_count: number;
+}
+
+export interface NotificationPreferences {
+  project_id: UUID;
+  kinds: NotificationKind[];
+  muted_thread_ids: UUID[];
+}
+
+export type BridgeEventKind =
+  | "collision_opened"
+  | "collision_decided"
+  | "combination_failing"
+  | "intent_alive"
+  | "objective_revision"
+  | "charter_decided";
+
+export interface Bridge {
+  bridge_id: UUID;
+  project_id: UUID;
+  kind: "slack" | "discord";
+  url_hint: string;
+  event_kinds: BridgeEventKind[];
+  state: "active" | "paused";
+  paused_reason?: "owner" | "failures";
+  consecutive_failures: number;
+  created_by_human_id: UUID;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+  recent_attempts: Array<{
+    attempted_at: Timestamp;
+    outcome: "delivered" | "failed" | "unknown";
+    http_status?: number;
+    error_class?: string;
+  }>;
+}
+
+export interface BridgeList {
+  project_id: UUID;
+  available: boolean;
+  unavailable_reason?: string;
+  bridges: Bridge[];
+}
+
+export interface BridgeTestResult {
+  delivered: boolean;
+  http_status?: number;
+  error_class?: string;
 }

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:comment",
+  "title": "Comment",
+  "description": "One comment as its reader may see it. It has no authority. A deleted or hidden comment carries no body; who hid it and why are shown to Project owners only (decision 0014).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "comment_id",
+    "thread_id",
+    "author_human_id",
+    "state",
+    "version",
+    "edited",
+    "mentions",
+    "references",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "comment_id": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "thread_id": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "parent_comment_id": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "author_human_id": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "state": {
+      "enum": ["visible", "deleted", "hidden"]
+    },
+    "version": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/revision"
+    },
+    "edited": {
+      "type": "boolean"
+    },
+    "body_markdown": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/commentMarkdown"
+    },
+    "mentions": {
+      "description": "Mentioned Humans by immutable ID.",
+      "type": "array",
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+      }
+    },
+    "references": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "urn:conn:schema:v1:thread-view#/$defs/reference"
+      }
+    },
+    "hidden_by_human_id": {
+      "description": "Shown to Project owners only.",
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "hidden_reason": {
+      "description": "Shown to Project owners only.",
+      "$ref": "urn:conn:schema:v1:common#/$defs/statement"
+    },
+    "created_at": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/timestamp"
+    },
+    "updated_at": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/timestamp"
+    }
+  },
+  "if": {
+    "properties": {
+      "state": {
+        "enum": ["deleted", "hidden"]
+      }
+    },
+    "required": ["state"]
+  },
+  "then": {
+    "not": {
+      "required": ["body_markdown"],
+      "properties": {
+        "body_markdown": true
+      }
+    }
+  },
+  "else": {
+    "required": ["body_markdown"],
+    "properties": {
+      "body_markdown": true
+    }
+  }
+}

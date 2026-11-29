@@ -99,6 +99,10 @@ Each version is the newest release at least two weeks old on the amendment date.
 5. **Board read model.** `GET /v1/projects/{project_id}/board` serves the versioned `board-view` contract: lanes derived on the backend by one rule set, with the rule and facts behind every card. Nobody sets a lane.
 6. **Review packet over HTTP.** `GET /v1/projects/{project_id}/intents/{intent_id}/review-packet` serves the generated review packet, built by the shared `internal/review` packet builder without local Git facts. It is generated on demand and never stored.
 
+## Amendment 2: discussion, notifications, and bridges (`web-lab-seance`)
+
+Decision [0014](0014-record-attached-discussion.md) adds the browser's next writes: comments and their moderation, the signed-in Human's notification read state and preferences, and owner bridge management. Each accepts only a `browser` session and passes the exact `Origin` and `X-Conn-CSRF` checks before any lookup or write; bearer sessions get `browser_only`. The event stream also carries the recipient's own `notification` messages. Comment Markdown is rendered by the Lab's own allowlist renderer into React elements; no Markdown or sanitizer library is added.
+
 ## Validation
 
 Parameterized Go tests cover cookie and bearer separation, CSRF and `Origin` refusal without side effects, sign-out revocation, the sign-in-only response for unauthenticated Lab routes, and gap-free stream resume with `resync` beyond the backlog cap. Vitest covers one feed sentence per event type from shared fixtures, the name fallbacks, and the palette contrast table. A real trial has two members watching the Lab while a Kiro participant publishes a colliding Intent.

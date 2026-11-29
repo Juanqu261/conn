@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:notification-list",
+  "title": "NotificationList",
+  "description": "The signed-in Human's own Bell tower notifications, newest first. Visible only to that Human; Conn derives no metric from them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["notifications", "unread_count"],
+  "properties": {
+    "notifications": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/notification"
+      }
+    },
+    "unread_count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "notification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notification_id",
+        "project_id",
+        "kind",
+        "event_sequence",
+        "actor_human_id",
+        "subject",
+        "created_at"
+      ],
+      "properties": {
+        "notification_id": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+        },
+        "project_id": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+        },
+        "kind": {
+          "enum": [
+            "mention",
+            "reply",
+            "collision_opened",
+            "collision_state",
+            "proposal",
+            "combination_failing",
+            "charter_assigned",
+            "bridge_paused"
+          ]
+        },
+        "event_sequence": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/eventSequence"
+        },
+        "actor_human_id": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+        },
+        "subject": {
+          "description": "The record the notification is about.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": {
+              "enum": ["objective", "intent", "collision", "blueprint_revision", "bridge"]
+            },
+            "id": {
+              "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+            },
+            "revision": {
+              "$ref": "urn:conn:schema:v1:common#/$defs/revision"
+            }
+          }
+        },
+        "thread_id": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+        },
+        "comment_id": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+        },
+        "read_at": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/timestamp"
+        },
+        "created_at": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/timestamp"
+        }
+      }
+    }
+  }
+}

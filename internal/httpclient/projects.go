@@ -330,3 +330,16 @@ func projectPath(projectID uuid.UUID) string { return "/v1/projects/" + projectI
 func revisionPath(projectID, blueprintID uuid.UUID, revision int) string {
 	return fmt.Sprintf("%s/blueprints/%s/revisions/%d", projectPath(projectID), blueprintID, revision)
 }
+
+// Thread reads the most recent entries of one record's Séance thread. Agents
+// read threads; they never write them (decision 0014).
+func (c *Client) Thread(ctx context.Context, projectID uuid.UUID, anchor protocol.ThreadAnchor, limit int) (Result[protocol.ThreadView], error) {
+	query := url.Values{}
+	query.Set("anchor_kind", anchor.Kind)
+	query.Set("anchor_id", anchor.ID.String())
+	if anchor.Revision != nil {
+		query.Set("anchor_revision", strconv.Itoa(*anchor.Revision))
+	}
+	query.Set("limit", strconv.Itoa(limit))
+	return read[protocol.ThreadView](ctx, c, projectPath(projectID)+"/threads?"+query.Encode())
+}

@@ -32,6 +32,15 @@ const (
 	EventCombinationChecked         EventType = "combination.checked"
 	EventCICredentialCreated        EventType = "ci_credential.created"
 	EventCICredentialRevoked        EventType = "ci_credential.revoked"
+	EventCommentPosted              EventType = "comment.posted"
+	EventCommentEdited              EventType = "comment.edited"
+	EventCommentDeleted             EventType = "comment.deleted"
+	EventCommentHidden              EventType = "comment.hidden"
+	EventCommentUnhidden            EventType = "comment.unhidden"
+	EventBridgeAdded                EventType = "bridge.added"
+	EventBridgeUpdated              EventType = "bridge.updated"
+	EventBridgePaused               EventType = "bridge.paused"
+	EventBridgeRemoved              EventType = "bridge.removed"
 )
 
 // EntityType names the kind of entity an event's EntityID refers to.
@@ -51,6 +60,8 @@ const (
 	EntityEvidenceReference  EntityType = "evidence_reference"
 	EntityCombinationCheck   EntityType = "combination_check"
 	EntityCICredential       EntityType = "ci_credential"
+	EntityComment            EntityType = "comment"
+	EntityBridge             EntityType = "bridge"
 )
 
 // EventPayload is implemented by exactly one payload type per EventType.
@@ -165,6 +176,15 @@ var payloadDecoders = map[EventType]func([]byte) (EventPayload, error){
 	EventCombinationChecked:         decodePayload[CombinationChecked],
 	EventCICredentialCreated:        decodePayload[CICredentialCreated],
 	EventCICredentialRevoked:        decodePayload[CICredentialRevoked],
+	EventCommentPosted:              decodePayload[CommentPosted],
+	EventCommentEdited:              decodePayload[CommentEdited],
+	EventCommentDeleted:             decodePayload[CommentDeleted],
+	EventCommentHidden:              decodePayload[CommentHidden],
+	EventCommentUnhidden:            decodePayload[CommentUnhidden],
+	EventBridgeAdded:                decodePayload[BridgeAdded],
+	EventBridgeUpdated:              decodePayload[BridgeUpdated],
+	EventBridgePaused:               decodePayload[BridgePausedEvent],
+	EventBridgeRemoved:              decodePayload[BridgeRemoved],
 }
 
 func decodePayload[T EventPayload](data []byte) (EventPayload, error) {
@@ -363,3 +383,90 @@ type CICredentialRevoked struct {
 
 func (CICredentialRevoked) EventType() EventType   { return EventCICredentialRevoked }
 func (CICredentialRevoked) EntityType() EntityType { return EntityCICredential }
+
+// CommentRef is the body-free payload of every comment event: the thread,
+// its anchor, and for posts and edits the version and body length. EntityID
+// is the comment. Bodies never enter the event log (decision 0014).
+type CommentRef struct {
+	ThreadID        uuid.UUID  `json:"thread_id"`
+	AnchorKind      string     `json:"anchor_kind"`
+	AnchorID        uuid.UUID  `json:"anchor_id"`
+	AnchorRevision  *int       `json:"anchor_revision,omitempty"`
+	ParentCommentID *uuid.UUID `json:"parent_comment_id,omitempty"`
+	Version         int        `json:"version,omitempty"`
+	Length          int        `json:"length,omitempty"`
+}
+
+// Anchor returns the thread anchor the payload names.
+func (c CommentRef) Anchor() ThreadAnchor {
+	return ThreadAnchor{Kind: c.AnchorKind, ID: c.AnchorID, Revision: c.AnchorRevision}
+}
+
+// CommentPosted reports a new comment or reply.
+type CommentPosted struct{ CommentRef }
+
+func (CommentPosted) EventType() EventType   { return EventCommentPosted }
+func (CommentPosted) EntityType() EntityType { return EntityComment }
+
+// CommentEdited reports a new version of a comment.
+type CommentEdited struct{ CommentRef }
+
+func (CommentEdited) EventType() EventType   { return EventCommentEdited }
+func (CommentEdited) EntityType() EntityType { return EntityComment }
+
+// CommentDeleted reports that the author replaced a comment with a tombstone.
+type CommentDeleted struct{ CommentRef }
+
+func (CommentDeleted) EventType() EventType   { return EventCommentDeleted }
+func (CommentDeleted) EntityType() EntityType { return EntityComment }
+
+// CommentHidden reports that a Project owner hid a comment.
+type CommentHidden struct{ CommentRef }
+
+func (CommentHidden) EventType() EventType   { return EventCommentHidden }
+func (CommentHidden) EntityType() EntityType { return EntityComment }
+
+// CommentUnhidden reports that a Project owner unhid a comment.
+type CommentUnhidden struct{ CommentRef }
+
+func (CommentUnhidden) EventType() EventType   { return EventCommentUnhidden }
+func (CommentUnhidden) EntityType() EntityType { return EntityComment }
+
+// BridgeChange is the payload of every bridge event. EntityID is the
+// bridge. It never contains the webhook URL or any part of it.
+type BridgeChange struct {
+	Kind   string `json:"kind"`
+	Change string `json:"change,omitempty"`
+	Reason string `json:"reason,omitempty"`
+}
+
+// Bridge changes recorded by bridge.updated.
+const (
+	BridgeChangeEventKinds = "event_kinds"
+	BridgeChangeURL        = "url"
+	BridgeChangeResumed    = "resumed"
+)
+
+// BridgeAdded reports a new outbound bridge.
+type BridgeAdded struct{ BridgeChange }
+
+func (BridgeAdded) EventType() EventType   { return EventBridgeAdded }
+func (BridgeAdded) EntityType() EntityType { return EntityBridge }
+
+// BridgeUpdated reports resumed delivery, new event kinds, or a replaced URL.
+type BridgeUpdated struct{ BridgeChange }
+
+func (BridgeUpdated) EventType() EventType   { return EventBridgeUpdated }
+func (BridgeUpdated) EntityType() EntityType { return EntityBridge }
+
+// BridgePausedEvent reports a bridge paused by an owner or by failures.
+type BridgePausedEvent struct{ BridgeChange }
+
+func (BridgePausedEvent) EventType() EventType   { return EventBridgePaused }
+func (BridgePausedEvent) EntityType() EntityType { return EntityBridge }
+
+// BridgeRemoved reports a deleted bridge.
+type BridgeRemoved struct{ BridgeChange }
+
+func (BridgeRemoved) EventType() EventType   { return EventBridgeRemoved }
+func (BridgeRemoved) EntityType() EntityType { return EntityBridge }

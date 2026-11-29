@@ -548,6 +548,108 @@ func TestWebLab(t *testing.T) {
 		}
 	})
 
+	// Séance writes (decision 0014) take the browser path only, pass the
+	// Origin and CSRF checks first, warn on credentials, and announce a
+	// mention only on the mentioned Human's own stream.
+	t.Run("Séance writes are browser-only and notify only the recipient", func(t *testing.T) {
+		projects := &application.Projects{Store: postgres.ProjectStore{Pool: pool}}
+		_, aliceRaw := cliLogin(t, "gh-alice")
+		alice, bob := uuid.MustParse(aliceRaw), uuid.MustParse(bobID)
+		seance, objectiveID := uuid.NewV7(), uuid.NewV7()
+		if _, err := projects.CreateProject(ctx, alice, protocol.ProjectCreate{ProjectID: seance, Name: "Séance"}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := projects.AddMember(ctx, alice, seance, bob); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := projects.CreateObjectiveRevision(ctx, alice, seance, protocol.ObjectiveRevisionInput{
+			ObjectiveID: objectiveID, Title: "Refunds", OverviewMarkdown: "Refund failed payments.", AccountableHumanID: alice,
+		}, 0); err != nil {
+			t.Fatal(err)
+		}
+		bobWeb := signIn(t, "gh-bob", "/", "/")
+		bobCSRF := csrfOf(t, bobWeb)
+		post := "/v1/projects/" + seance.String() + "/threads/comments"
+		body := fmt.Sprintf(`{"anchor": {"kind": "objective", "id": %q}, "body_markdown": "<@human:%s> which cell owns refunds?"}`, objectiveID, alice)
+
+		for _, tc := range []struct {
+			name string
+			req  request
+			code string
+		}{
+			{"a CLI bearer session", request{method: "POST", path: post, bearer: aliceCLI, body: body}, "browser_only"},
+			{"a browser without the CSRF token", request{method: "POST", path: post, cookie: bobWeb, origin: labOrigin, body: body}, "csrf_refused"},
+			{"a browser on another origin", request{method: "POST", path: post, cookie: bobWeb, origin: "https://evil.test", csrf: bobCSRF, body: body}, "csrf_refused"},
+			{"a bridge write from the CLI", request{method: "POST", path: "/v1/projects/" + seance.String() + "/bridges", bearer: aliceCLI,
+				body: `{"url": "https://hooks.slack.com/services/T/B/XXXXXXXXXXXX", "event_kinds": ["collision_opened"]}`}, "browser_only"},
+		} {
+			if gotStatus, gotCode := status(t, tc.req); gotStatus != 403 || gotCode != tc.code {
+				t.Fatalf("%s: %d %q, want 403 %q", tc.name, gotStatus, gotCode, tc.code)
+			}
+		}
+		if gotStatus, gotCode := status(t, request{method: "POST", path: post, cookie: bobWeb, origin: labOrigin, csrf: bobCSRF,
+			body: fmt.Sprintf(`{"anchor": {"kind": "objective", "id": %q}, "body_markdown": "my token is ghp_abcdefghijklmnopqrstuvwxyz0123"}`, objectiveID)}); gotStatus != 422 || gotCode != "possible_credential" {
+			t.Fatalf("credential: %d %q", gotStatus, gotCode)
+		}
+		if threads, err := projects.Thread(ctx, alice, seance, protocol.ThreadAnchor{Kind: protocol.AnchorObjective, ID: objectiveID}, 0, 10); err != nil || threads.Data.CommentCount != 0 {
+			t.Fatalf("a refused write left a comment: %+v, %v", threads.Data, err)
+		}
+
+		aliceStream, aliceMessages := open(t, server, aliceWeb, "/v1/projects/"+seance.String()+"/events/stream?after=0", "")
+		defer aliceStream.Body.Close()
+		bobStream, bobMessages := open(t, server, bobWeb, "/v1/projects/"+seance.String()+"/events/stream?after=0", "")
+		defer bobStream.Body.Close()
+		if gotStatus, gotCode := status(t, request{method: "POST", path: post, cookie: bobWeb, origin: labOrigin, csrf: bobCSRF, body: body}); gotStatus != 201 {
+			t.Fatalf("browser comment: %d %q", gotStatus, gotCode)
+		}
+		awaitPost := func(messages <-chan sseMessage) []sseMessage {
+			var seen []sseMessage
+			for {
+				msg := next(t, messages)
+				seen = append(seen, msg)
+				if msg.event == "" && eventType(t, msg) == "comment.posted" {
+					// A notification follows its event in the same pass.
+					select {
+					case extra, ok := <-messages:
+						if ok {
+							seen = append(seen, extra)
+						}
+					case <-time.After(500 * time.Millisecond):
+					}
+					return seen
+				}
+			}
+		}
+		notified := func(seen []sseMessage) bool {
+			for _, msg := range seen {
+				if msg.event == "notification" {
+					if strings.Contains(msg.data, "which cell") || !strings.Contains(msg.data, `"kind":"mention"`) {
+						t.Fatalf("notification message = %s", msg.data)
+					}
+					return true
+				}
+			}
+			return false
+		}
+		if !notified(awaitPost(aliceMessages)) {
+			t.Fatal("the mentioned Human's stream carried no notification")
+		}
+		if notified(awaitPost(bobMessages)) {
+			t.Fatal("the author's stream carried a notification")
+		}
+
+		// Agents read the thread with a CLI session, as read_thread does.
+		read := do(t, server, request{method: "GET", bearer: aliceCLI,
+			path: "/v1/projects/" + seance.String() + "/threads?anchor_kind=objective&anchor_id=" + objectiveID.String()})
+		defer read.Body.Close()
+		var thread struct {
+			Data protocol.ThreadView `json:"data"`
+		}
+		if err := json.NewDecoder(read.Body).Decode(&thread); err != nil || read.StatusCode != 200 || thread.Data.CommentCount != 1 {
+			t.Fatalf("CLI thread read: %d %+v %v", read.StatusCode, thread.Data, err)
+		}
+	})
+
 	t.Run("sign-out from the Lab revokes the session", func(t *testing.T) {
 		if gotStatus, _ := status(t, request{method: "DELETE", path: "/v1/web/session", cookie: aliceWeb, origin: labOrigin, csrf: aliceCSRF}); gotStatus != 204 {
 			t.Fatalf("sign-out: %d", gotStatus)
