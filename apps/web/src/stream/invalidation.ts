@@ -11,7 +11,7 @@ export interface Invalidation {
 }
 
 /** Everything an Intent's lane, card, or Specimen page reads. */
-const INTENT_VIEWS: ProjectQueryKind[] = ["board", "intent", "review"];
+const INTENT_VIEWS: ProjectQueryKind[] = ["board", "intent", "review", "thread"];
 
 export function invalidationFor(eventType: string): Invalidation {
   if (eventType === "project.created" || eventType === "project.member_added") {
@@ -33,16 +33,26 @@ export function invalidationFor(eventType: string): Invalidation {
     return { project: ["radar", ...INTENT_VIEWS, "evidence", "insights"], projects: false };
   }
   if (eventType === "combination.checked") {
-    return { project: ["radar", "collision", "collisions", "review", "insights"], projects: false };
+    return {
+      project: ["radar", "collision", "collisions", "review", "insights", "thread"],
+      projects: false,
+    };
   }
   if (eventType.startsWith("objective.")) {
-    return { project: ["radar", "board", "review", "status", "plans"], projects: false };
+    return { project: ["radar", "board", "review", "status", "plans", "thread"], projects: false };
   }
   if (eventType.startsWith("blueprint.") || eventType.startsWith("charter.")) {
-    return { project: ["radar", "status", "plans", "review"], projects: false };
+    return { project: ["radar", "status", "plans", "review", "thread"], projects: false };
   }
   if (eventType === "repository.connected") {
     return { project: ["radar"], projects: false };
+  }
+  // Comments change only threads; their notifications arrive privately.
+  if (eventType.startsWith("comment.")) {
+    return { project: ["thread"], projects: false };
+  }
+  if (eventType.startsWith("bridge.")) {
+    return { project: ["bridges"], projects: false };
   }
   // CI credentials change nothing the Lab shows.
   if (eventType.startsWith("ci_credential.")) {
@@ -63,6 +73,8 @@ export function invalidationFor(eventType: string): Invalidation {
       "status",
       "plans",
       "insights",
+      "thread",
+      "bridges",
     ],
     projects: false,
   };

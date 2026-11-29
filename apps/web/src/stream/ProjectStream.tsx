@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { apiGet } from "../api/client";
 import { eventsPath, type ProjectQueryKind, projectKey, streamPath } from "../api/queries";
-import type { EventEnvelope, UUID } from "../api/types";
+import type { EventEnvelope, Notification, UUID } from "../api/types";
 import { invalidationFor } from "./invalidation";
 
 // One live connection per open Project (web-lab-foundation requirement 7).
@@ -22,6 +22,11 @@ export interface FeedEntry {
 interface StreamState {
   status: StreamStatus;
   entries: FeedEntry[];
+  /**
+   * The signed-in Human's own notifications that arrived while the page was
+   * open. They come only on this Human's streams (decision 0014).
+   */
+  notifications: Notification[];
 }
 
 const FEED_LIMIT = 200;
@@ -30,7 +35,11 @@ const POLL_MS = 10_000;
 const STREAM_RETRY_MS = 60_000;
 const INVALIDATE_DEBOUNCE_MS = 250;
 
-const StreamContext = createContext<StreamState>({ status: "connecting", entries: [] });
+const StreamContext = createContext<StreamState>({
+  status: "connecting",
+  entries: [],
+  notifications: [],
+});
 
 export function useProjectStream(): StreamState {
   return useContext(StreamContext);
@@ -44,7 +53,11 @@ export function ProjectStreamProvider({
   children: ReactNode;
 }) {
   const queryClient = useQueryClient();
-  const [state, setState] = useState<StreamState>({ status: "connecting", entries: [] });
+  const [state, setState] = useState<StreamState>({
+    status: "connecting",
+    entries: [],
+    notifications: [],
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -55,7 +68,7 @@ export function ProjectStreamProvider({
     let flushTimer: number | undefined;
     const pendingKinds = new Set<ProjectQueryKind>();
     let pendingProjects = false;
-    setState({ status: "connecting", entries: [] });
+    setState({ status: "connecting", entries: [], notifications: [] });
 
     const setStatus = (status: StreamStatus) => {
       if (!cancelled)
@@ -150,6 +163,24 @@ export function ProjectStreamProvider({
           // A malformed message is skipped; the cursor still advances on the next.
         }
       };
+      // A private Bell tower message for the signed-in Human only.
+      stream.addEventListener("notification", (message) => {
+        try {
+          const notification = JSON.parse((message as MessageEvent<string>).data) as Notification;
+          if (cancelled || notification.project_id !== projectId) return;
+          setState((current) =>
+            current.notifications.some((n) => n.notification_id === notification.notification_id)
+              ? current
+              : {
+                  ...current,
+                  notifications: [notification, ...current.notifications].slice(0, 50),
+                },
+          );
+          void queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        } catch {
+          // A malformed message is skipped.
+        }
+      });
       // More history than the stream replays: reload every read model, then
       // continue from the server's cursor.
       stream.addEventListener("resync", () => {

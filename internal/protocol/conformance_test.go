@@ -80,6 +80,22 @@ func TestConformance(t *testing.T) {
 		protocol.WebStreamResyncSchema:          roundTrip[protocol.WebStreamResync],
 		protocol.BoardViewSchema:                roundTrip[protocol.BoardView],
 		protocol.CollisionListSchema:            roundTrip[protocol.CollisionList],
+		protocol.ThreadViewSchema:               roundTrip[protocol.ThreadView],
+		protocol.CommentSchema:                  roundTrip[protocol.Comment],
+		protocol.CommentInputSchema:             roundTrip[protocol.CommentInput],
+		protocol.CommentEditInputSchema:         roundTrip[protocol.CommentEditInput],
+		protocol.CommentModerationInputSchema:   roundTrip[protocol.CommentModerationInput],
+		protocol.CommentVersionListSchema:       roundTrip[protocol.CommentVersionList],
+		protocol.ReferenceListSchema:            roundTrip[protocol.ReferenceList],
+		protocol.NotificationListSchema:         roundTrip[protocol.NotificationList],
+		protocol.NotificationReadInputSchema:    roundTrip[protocol.NotificationReadInput],
+		protocol.NotificationPreferencesSchema:  roundTrip[protocol.NotificationPreferences],
+		protocol.BridgeSchema:                   roundTrip[protocol.Bridge],
+		protocol.BridgeListSchema:               roundTrip[protocol.BridgeList],
+		protocol.BridgeInputSchema:              roundTrip[protocol.BridgeInput],
+		protocol.BridgeUpdateInputSchema:        roundTrip[protocol.BridgeUpdateInput],
+		protocol.BridgeTestResultSchema:         roundTrip[protocol.BridgeTestResult],
+		protocol.CommentExportSchema:            roundTrip[protocol.CommentExport],
 	}
 
 	for _, tc := range loadFixtures(t) {

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:bridge-test-result",
+  "title": "BridgeTestResult",
+  "description": "The outcome of one test message, without the URL.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["delivered"],
+  "properties": {
+    "delivered": {
+      "type": "boolean"
+    },
+    "http_status": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599
+    },
+    "error_class": {
+      "enum": ["timeout", "network", "http", "interrupted", "key"]
+    }
+  }
+}

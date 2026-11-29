@@ -12,6 +12,7 @@ export const GO_KEYS = {
   w: "Blueprints (Objectives and Blueprints)",
   p: "Pulse (Project insights)",
   f: "Lightning feed (activity)",
+  n: "Bell tower (notifications)",
   a: "Account",
 } as const;
 

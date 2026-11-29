@@ -36,6 +36,8 @@ Conn is a Go-first monorepo with language-neutral contracts and two small Node.j
 | `internal/eventstream`                                             | In-memory wake-ups and stream limits for Conn Lab's Server-Sent Events; cursors in PostgreSQL stay the source of truth.                                 |
 | `internal/application`                                             | Authorization, lifecycle, revisions, the concept catalog, collisions and their decisions, evidence, and events.                                         |
 | `internal/board`                                                   | The pure lane rules of Conn Lab's derived Intent board (`board-view`), reusing the review packet's evidence staleness.                                  |
+| `internal/notify`                                                  | The pure Bell tower rule: which Humans one event notifies, never its actor, after their kinds and mutes (decision 0014).                                |
+| `internal/bridge`                                                  | Outbound Slack and Discord webhooks: exact-host URL validation, AES-256-GCM sealing with key rotation, message bodies, and the delivery worker.         |
 | `internal/postgres`                                                | pgx persistence and parameterized SQL.                                                                                                                  |
 | `internal/migrations`                                              | Embedded Goose migrations used by development/deployment automation.                                                                                    |
 | `internal/protocol`                                                | Handwritten Go records, codecs, timestamps, identities, and typed events.                                                                               |
@@ -92,7 +94,7 @@ Rules:
 - `packages/typescript-analyzer/dist/cli.js` runs only as a bounded child process.
 - PostgreSQL runs in Docker Compose for local development.
 
-No persistent sidecar exists in the MVP. Conn Lab runs in the browser and holds one event stream per open Project tab.
+No persistent sidecar exists in the MVP. Conn Lab runs in the browser and holds one event stream per open Project tab. When `CONN_SECRET_KEY` and `CONN_PUBLIC_URL` are set, each `conn server` instance runs one bridge delivery goroutine.
 
 ## Root commands
 

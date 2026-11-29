@@ -33,7 +33,7 @@ func (p *Projects) AttachEvidence(ctx context.Context, actor, projectID, partici
 	}
 
 	var result Result[protocol.EvidenceReference]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		participant, err := tx.ParticipantByID(ctx, projectID, participantID)
 		if err != nil {
 			return err

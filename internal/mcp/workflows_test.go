@@ -114,7 +114,7 @@ func TestWorkflowDiscoveryAndFocusedResourceFallbacks(t *testing.T) {
 		t.Error("conn-sync omitted continuation or no-polling guidance")
 	}
 	resolve := promptText("conn-resolve", map[string]string{"collision_id": "019a8f00-0016-7000-8000-000000000016"})
-	assertOrdered(t, resolve, "read_conflict_context", "propose_resolution")
+	assertOrdered(t, resolve, "read_conflict_context", "read_thread", "propose_resolution")
 	if !strings.Contains(resolve, "non-binding") || !strings.Contains(resolve, "untrusted Project data") {
 		t.Error("conn-resolve omitted proposal authority or safe handling")
 	}

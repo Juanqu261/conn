@@ -32,6 +32,7 @@ import {
 import { LABELS } from "../labels";
 import { RULE_LABELS, summaryLine } from "../names/directory";
 import { useProjectData } from "../project";
+import { Seance } from "../seance/Seance";
 import {
   CopyButton,
   githubTreeUrl,
@@ -42,7 +43,7 @@ import {
   useProjectSlug,
 } from "./common";
 
-export type SpecimenTab = "overview" | "claims" | "stitches" | "evidence" | "review";
+export type SpecimenTab = "overview" | "claims" | "stitches" | "evidence" | "review" | "seance";
 
 const TABS: Array<{ value: SpecimenTab; text: string }> = [
   { value: "overview", text: "Overview" },
@@ -50,6 +51,7 @@ const TABS: Array<{ value: SpecimenTab; text: string }> = [
   { value: "stitches", text: "Stitches" },
   { value: "evidence", text: "Evidence" },
   { value: "review", text: "Review packet" },
+  { value: "seance", text: "Séance" },
 ];
 
 const PROVENANCE: Record<string, string> = {
@@ -234,6 +236,9 @@ export function Specimen() {
                 <Tabs.Content value="review" className="tab-panel">
                   <RevisionLabel revision={latest} note="Review packet of the current revision" />
                   <Packet projectId={projectId} intentId={intentId} />
+                </Tabs.Content>
+                <Tabs.Content value="seance" className="tab-panel">
+                  <Seance projectId={projectId} anchor={{ kind: "intent", id: intentId }} />
                 </Tabs.Content>
               </Tabs.Root>
             </>

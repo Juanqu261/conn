@@ -8,6 +8,7 @@ import (
 
 	"uuid"
 
+	"github.com/Juanqu261/conn/internal/board"
 	"github.com/Juanqu261/conn/internal/protocol"
 )
 
@@ -219,6 +220,13 @@ func (p *Projects) WorkContext(ctx context.Context, human protocol.Human, projec
 			}
 			if err := withCombinationOutcomes(ctx, tx, projectID, view.RelatedCollisions); err != nil {
 				return err
+			}
+			if focus.SelectedIntent != nil {
+				discussion, err := workDiscussion(ctx, tx, projectID, *focus.SelectedIntent, view.RelatedCollisions, intents, query.After)
+				if err != nil {
+					return err
+				}
+				view.Discussion = &discussion
 			}
 			for _, collision := range view.RelatedCollisions {
 				if collision.State == protocol.CollisionOpen || collision.State == protocol.CollisionUnderReview {
@@ -445,4 +453,47 @@ func workFocusBlueprint(ctx context.Context, tx Tx, projectID, humanID uuid.UUID
 		own = append(own, protocol.OwnCharter{Charter: charter, Decision: decision})
 	}
 	return blueprint, own, nil
+}
+
+// workDiscussion counts comments posted after the reader's cursor in the
+// threads of the focused Intent and its collisions, and names those
+// threads. It never carries a body (decision 0014).
+func workDiscussion(ctx context.Context, tx Tx, projectID uuid.UUID, focused protocol.IntentRevision, related []protocol.CollisionAssessment, intents []protocol.IntentView, after *int64) (protocol.WorkContextDiscussion, error) {
+	summaries := map[uuid.UUID]string{}
+	for _, intent := range intents {
+		summaries[intent.IntentRevision.IntentID] = board.SummaryLine(intent.IntentRevision.SummaryMarkdown)
+	}
+	anchors := []protocol.ThreadAnchor{{Kind: protocol.AnchorIntent, ID: focused.IntentID}}
+	names := map[protocol.ThreadAnchor]string{anchors[0]: "Intent: " + summaries[focused.IntentID]}
+	for _, collision := range related {
+		if collision.LeftIntentID != focused.IntentID && collision.RightIntentID != focused.IntentID {
+			continue
+		}
+		anchor := protocol.ThreadAnchor{Kind: protocol.AnchorCollision, ID: collision.CollisionID}
+		if _, seen := names[anchor]; seen {
+			continue
+		}
+		anchors = append(anchors, anchor)
+		names[anchor] = "Collision: " + summaries[collision.LeftIntentID] + " ⇄ " + summaries[collision.RightIntentID]
+	}
+	cursor := int64(0)
+	if after != nil {
+		cursor = *after
+	}
+	counts, err := tx.NewCommentCounts(ctx, projectID, anchors, cursor)
+	if err != nil {
+		return protocol.WorkContextDiscussion{}, err
+	}
+	discussion := protocol.WorkContextDiscussion{Threads: []protocol.WorkContextThreadName{}}
+	for _, anchor := range anchors {
+		count := counts[anchor]
+		if count == 0 {
+			continue
+		}
+		discussion.NewComments += count
+		if len(discussion.Threads) < 20 {
+			discussion.Threads = append(discussion.Threads, protocol.WorkContextThreadName{Anchor: anchor, Name: boundedTitle(names[anchor]), NewComments: count})
+		}
+	}
+	return discussion, nil
 }

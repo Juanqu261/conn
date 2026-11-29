@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  BellIcon,
   BlueprintIcon,
   BoltIcon,
   FlaskIcon,
@@ -20,7 +21,8 @@ export type ProjectPath =
   | "/p/$project/map"
   | "/p/$project/blueprints"
   | "/p/$project/pulse"
-  | "/p/$project/feed";
+  | "/p/$project/feed"
+  | "/p/$project/bell";
 
 export interface ProjectView {
   key: string;
@@ -51,4 +53,5 @@ export const PROJECT_VIEWS: ProjectView[] = [
   },
   { key: "p", to: "/p/$project/pulse", label: LABELS.pulse, text: "Pulse", icon: <PulseIcon /> },
   { key: "f", to: "/p/$project/feed", label: LABELS.feed, text: "Feed", icon: <BoltIcon /> },
+  { key: "n", to: "/p/$project/bell", label: LABELS.bell, text: "Bell", icon: <BellIcon /> },
 ];

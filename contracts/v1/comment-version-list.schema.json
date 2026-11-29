@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:comment-version-list",
+  "title": "CommentVersionList",
+  "description": "Every version of one comment, oldest first. A deleted comment lists none; a hidden comment lists them only to Project owners.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["comment_id", "state", "versions"],
+  "properties": {
+    "comment_id": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "state": {
+      "enum": ["visible", "deleted", "hidden"]
+    },
+    "versions": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "body_markdown", "created_at"],
+        "properties": {
+          "version": {
+            "$ref": "urn:conn:schema:v1:common#/$defs/revision"
+          },
+          "body_markdown": {
+            "$ref": "urn:conn:schema:v1:common#/$defs/commentMarkdown"
+          },
+          "created_at": {
+            "$ref": "urn:conn:schema:v1:common#/$defs/timestamp"
+          }
+        }
+      }
+    }
+  }
+}

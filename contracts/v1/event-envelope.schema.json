@@ -43,7 +43,16 @@
         "objective.imported",
         "combination.checked",
         "ci_credential.created",
-        "ci_credential.revoked"
+        "ci_credential.revoked",
+        "comment.posted",
+        "comment.edited",
+        "comment.deleted",
+        "comment.hidden",
+        "comment.unhidden",
+        "bridge.added",
+        "bridge.updated",
+        "bridge.paused",
+        "bridge.removed"
       ]
     },
     "entity_type": {
@@ -61,7 +70,9 @@
         "resolution_decision",
         "evidence_reference",
         "combination_check",
-        "ci_credential"
+        "ci_credential",
+        "comment",
+        "bridge"
       ]
     },
     "entity_id": { "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7" },
@@ -277,9 +288,73 @@
           "payload": { "$ref": "#/$defs/ciCredentialPayload" }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": [
+              "comment.posted",
+              "comment.edited",
+              "comment.deleted",
+              "comment.hidden",
+              "comment.unhidden"
+            ]
+          }
+        },
+        "required": ["event_type"]
+      },
+      "then": {
+        "properties": {
+          "entity_type": { "const": "comment" },
+          "payload": { "$ref": "#/$defs/commentPayload" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "enum": ["bridge.added", "bridge.updated", "bridge.paused", "bridge.removed"]
+          }
+        },
+        "required": ["event_type"]
+      },
+      "then": {
+        "properties": {
+          "entity_type": { "const": "bridge" },
+          "payload": { "$ref": "#/$defs/bridgePayload" }
+        }
+      }
     }
   ],
   "$defs": {
+    "commentPayload": {
+      "description": "Names the comment's thread and the record it is attached to. It carries the body length and version, never the body, so the event log stays free of discussion text (decision 0014).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["thread_id", "anchor_kind", "anchor_id"],
+      "properties": {
+        "thread_id": { "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7" },
+        "anchor_kind": { "$ref": "urn:conn:schema:v1:common#/$defs/threadAnchorKind" },
+        "anchor_id": { "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7" },
+        "anchor_revision": { "$ref": "urn:conn:schema:v1:common#/$defs/revision" },
+        "parent_comment_id": { "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7" },
+        "version": { "$ref": "urn:conn:schema:v1:common#/$defs/revision" },
+        "length": { "type": "integer", "minimum": 1, "maximum": 8000 }
+      }
+    },
+    "bridgePayload": {
+      "description": "A bridge change. It never contains the webhook URL or any part of it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["slack", "discord"] },
+        "change": { "enum": ["event_kinds", "url", "resumed"] },
+        "reason": { "enum": ["owner", "failures"] }
+      }
+    },
     "emptyPayload": {
       "type": "object",
       "additionalProperties": false

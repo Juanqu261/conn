@@ -1,0 +1,241 @@
+/* The Séance and the Bell tower (decision 0014). */
+
+.seance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.seance-note {
+  font-size: 0.85rem;
+}
+.seance-timeline {
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.seance-entry {
+  border-left: 2px solid var(--color-border, #2e4d43);
+  padding-left: 0.75rem;
+}
+.seance-event-line {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.seance-proposal {
+  border: 1px dashed var(--color-border, #5e8c7a);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+.seance-decision {
+  border: 2px solid var(--color-accent, #c8ff3d);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+}
+.seance-authority {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.seance-reply {
+  margin: 0.5rem 0 0 1.25rem;
+}
+.seance-older {
+  margin: 0.5rem 0;
+}
+.seance-disclosure {
+  margin: 0.75rem 0;
+}
+.seance-disclosure > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.seance-versions {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.seance-mentioned {
+  margin-top: 1rem;
+}
+
+.comment-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.comment-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+.comment-body {
+  overflow-wrap: anywhere;
+}
+.comment-body p {
+  margin: 0.25rem 0;
+}
+.comment-body blockquote {
+  margin: 0.25rem 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid currentColor;
+  opacity: 0.85;
+}
+.comment-code {
+  overflow-x: auto;
+  padding: 0.5rem;
+  border-radius: 6px;
+  background: var(--color-surface-2, rgba(127, 127, 127, 0.12));
+}
+.comment-tombstone {
+  font-style: italic;
+  opacity: 0.75;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.25rem 0;
+}
+.comment-actions {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+.mention,
+.reference {
+  font-weight: 600;
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+.link-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.composer {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.composer-field {
+  position: relative;
+}
+.composer textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 4.5rem;
+  font: inherit;
+  padding: 0.5rem;
+  border-radius: 6px;
+}
+.composer-suggestions {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  border-radius: 6px;
+  background: var(--color-surface, #161b1e);
+  border: 1px solid var(--color-border, #2e4d43);
+  max-height: 16rem;
+  overflow-y: auto;
+}
+.suggestion {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.suggestion-active {
+  outline: 2px solid var(--color-accent, #c8ff3d);
+}
+.suggestion-hint {
+  opacity: 0.7;
+  font-size: 0.8rem;
+}
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.composer-count {
+  margin-right: auto;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.composer-count.over {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.rail-badge {
+  margin-left: 0.25rem;
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+  background: var(--color-accent, #c8ff3d);
+  color: #0f1214;
+}
+.bell-actions {
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+.bell-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bell-text {
+  flex: 1;
+  min-width: 0;
+}
+.bell-unread .bell-text {
+  font-weight: 600;
+}
+.feed-for-you-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0.25rem;
+}
+.bridge {
+  display: grid;
+  gap: 0.5rem;
+}
+.bridge-attempts ul {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .seance-reply {
+    margin-left: 0.5rem;
+  }
+  .composer-actions {
+    flex-wrap: wrap;
+  }
+}

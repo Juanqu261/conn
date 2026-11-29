@@ -90,6 +90,7 @@ func TestCanonicalToolInputSchemas(t *testing.T) {
 		"list_concepts":         {true, true, false, false},
 		"suggest_claims":        {true, true, false, false},
 		"read_review_packet":    {true, true, false, false},
+		"read_thread":           {true, true, false, false},
 	}
 	for name, want := range wantAnnotations {
 		tool := tools[name]

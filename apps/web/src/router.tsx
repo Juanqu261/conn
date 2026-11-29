@@ -10,7 +10,9 @@ import { ApiError } from "./api/client";
 import { parseBoardSearch } from "./board/filters";
 import { BoltIcon } from "./components/icons";
 import { Account } from "./routes/Account";
+import { BellTower } from "./routes/BellTower";
 import { Blueprints } from "./routes/Blueprints";
+import { Bridges } from "./routes/Bridges";
 import { CollisionBoard } from "./routes/CollisionBoard";
 import { FeedPage } from "./routes/FeedPage";
 import { Home } from "./routes/Home";
@@ -130,7 +132,14 @@ const stitchRoute = createRoute({
   component: StitchPage,
 });
 
-const SPECIMEN_TABS: SpecimenTab[] = ["overview", "claims", "stitches", "evidence", "review"];
+const SPECIMEN_TABS: SpecimenTab[] = [
+  "overview",
+  "claims",
+  "stitches",
+  "evidence",
+  "review",
+  "seance",
+];
 
 const specimenRoute = createRoute({
   getParentRoute: () => projectRoute,
@@ -178,6 +187,18 @@ const pulseRoute = createRoute({
   component: Pulse,
 });
 
+const bellRoute = createRoute({
+  getParentRoute: () => projectRoute,
+  path: "bell",
+  component: BellTower,
+});
+
+const bridgesRoute = createRoute({
+  getParentRoute: () => projectRoute,
+  path: "bridges",
+  component: Bridges,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   signInRoute,
@@ -192,6 +213,8 @@ const routeTree = rootRoute.addChildren([
     mapRoute,
     blueprintsRoute,
     pulseRoute,
+    bellRoute,
+    bridgesRoute,
   ]),
 ]);
 

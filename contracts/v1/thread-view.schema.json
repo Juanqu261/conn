@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:thread-view",
+  "title": "ThreadView",
+  "description": "One record's Séance thread as a timeline: comments interleaved with the record's events in event-cursor order, oldest first within the page (decision 0014). Comments carry no authority; decisions appear as their own entries. Deleted and hidden comments carry no body.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project_id", "anchor", "entries", "comment_count", "viewer"],
+  "properties": {
+    "project_id": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "thread_id": {
+      "description": "Absent until the first comment creates the thread.",
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "anchor": {
+      "$ref": "urn:conn:schema:v1:thread-view#/$defs/anchor"
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "urn:conn:schema:v1:thread-view#/$defs/entry"
+      }
+    },
+    "older_before": {
+      "description": "Pass as before= to read the previous page; absent when this page reaches the first entry.",
+      "$ref": "urn:conn:schema:v1:common#/$defs/eventSequence"
+    },
+    "comment_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "viewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "muted"],
+      "properties": {
+        "role": {
+          "enum": ["owner", "member"]
+        },
+        "muted": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "description": "The record a thread is attached to. Only a Blueprint revision anchor names a revision.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/threadAnchorKind"
+        },
+        "id": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+        },
+        "revision": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/revision"
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "blueprint_revision"
+          }
+        },
+        "required": ["kind"]
+      },
+      "then": {
+        "required": ["revision"],
+        "properties": {
+          "revision": true
+        }
+      },
+      "else": {
+        "not": {
+          "required": ["revision"],
+          "properties": {
+            "revision": true
+          }
+        }
+      }
+    },
+    "reference": {
+      "description": "A record a comment references by ID; the Lab renders it by its current name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {
+          "enum": ["intent", "collision", "objective"]
+        },
+        "id": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+        }
+      }
+    },
+    "comment": {
+      "$ref": "urn:conn:schema:v1:comment"
+    },
+    "entry": {
+      "description": "One timeline entry. An event entry carries the event envelope the Lightning feed renders and, for a proposal or a decision, the full record.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "event_sequence"],
+      "properties": {
+        "kind": {
+          "enum": ["comment", "event"]
+        },
+        "event_sequence": {
+          "$ref": "urn:conn:schema:v1:common#/$defs/eventSequence"
+        },
+        "comment": {
+          "$ref": "#/$defs/comment"
+        },
+        "event": {
+          "$ref": "urn:conn:schema:v1:event-envelope"
+        },
+        "proposal": {
+          "$ref": "urn:conn:schema:v1:resolution-proposal"
+        },
+        "proposal_author_adapter": {
+          "description": "The adapter of the Participant that recorded the proposal; kiro and mcp mean agent-authored.",
+          "enum": ["kiro", "mcp", "cli", "browser", "ci", "github", "other_registered_adapter"]
+        },
+        "decision": {
+          "$ref": "urn:conn:schema:v1:resolution-decision"
+        },
+        "decision_state": {
+          "description": "The collision state this decision set.",
+          "enum": ["open", "under_review", "resolved", "dismissed", "stale"]
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "comment"
+          }
+        },
+        "required": ["kind"]
+      },
+      "then": {
+        "required": ["comment"],
+        "not": {
+          "anyOf": [
+            {
+              "required": ["event"],
+              "properties": {
+                "event": true
+              }
+            },
+            {
+              "required": ["proposal"],
+              "properties": {
+                "proposal": true
+              }
+            },
+            {
+              "required": ["decision"],
+              "properties": {
+                "decision": true
+              }
+            }
+          ]
+        },
+        "properties": {
+          "comment": true
+        }
+      },
+      "else": {
+        "required": ["event"],
+        "not": {
+          "required": ["comment"],
+          "properties": {
+            "comment": true
+          }
+        },
+        "properties": {
+          "event": true
+        }
+      }
+    }
+  }
+}

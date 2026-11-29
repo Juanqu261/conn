@@ -24,4 +24,6 @@ export const LABELS = {
   pulse: { themed: "Pulse", plain: "Project insights" },
   specimen: { themed: "Specimen", plain: "Intent" },
   stitch: { themed: "Stitch", plain: "Collision" },
+  seance: { themed: "Séance", plain: "Discussion" },
+  bell: { themed: "Bell tower", plain: "Notifications" },
 } satisfies Record<string, Label>;

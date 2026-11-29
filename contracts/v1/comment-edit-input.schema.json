@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:comment-edit-input",
+  "title": "CommentEditInput",
+  "description": "A new version of the author's own comment. A stale expected_version is refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["expected_version", "body_markdown"],
+  "properties": {
+    "expected_version": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/revision"
+    },
+    "body_markdown": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/commentMarkdown"
+    },
+    "confirm_sensitive": {
+      "description": "True when the author confirmed posting text that looks like a credential.",
+      "type": "boolean"
+    }
+  }
+}

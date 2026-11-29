@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:comment-input",
+  "title": "CommentInput",
+  "description": "A new comment or one-level reply in the thread of one record. Mentions and references are tokens such as <@human:ID> and <#intent:ID>, which the server validates against the Project.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["anchor", "body_markdown"],
+  "properties": {
+    "anchor": {
+      "$ref": "urn:conn:schema:v1:thread-view#/$defs/anchor"
+    },
+    "parent_comment_id": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7"
+    },
+    "body_markdown": {
+      "$ref": "urn:conn:schema:v1:common#/$defs/commentMarkdown"
+    },
+    "confirm_sensitive": {
+      "description": "True when the author confirmed posting text that looks like a credential.",
+      "type": "boolean"
+    }
+  }
+}

@@ -45,7 +45,7 @@ func (p *Projects) CreateCICredential(ctx context.Context, actor, projectID uuid
 		return Result[protocol.CICredentialGrant]{}, err
 	}
 	var result Result[protocol.CICredentialGrant]
-	err = p.Store.Write(ctx, func(tx Tx) error {
+	err = p.write(ctx, func(tx Tx) error {
 		if err := requireOwner(ctx, tx, projectID, actor); err != nil {
 			return err
 		}
@@ -87,7 +87,7 @@ func (p *Projects) CICredentials(ctx context.Context, actor, projectID uuid.UUID
 func (p *Projects) RevokeCICredential(ctx context.Context, actor, projectID, credentialID uuid.UUID) (Result[protocol.CICredential], error) {
 	now := p.now()
 	var result Result[protocol.CICredential]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		if err := requireOwner(ctx, tx, projectID, actor); err != nil {
 			return err
 		}
@@ -115,7 +115,7 @@ func (p *Projects) AuthenticateCI(ctx context.Context, token secret.String) (CIP
 	hash := HashToken(token)
 	now := p.now()
 	var principal CIPrincipal
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		credential, repository, err := tx.CICredentialByTokenHash(ctx, hash)
 		if errors.Is(err, ErrNotFound) {
 			return ErrUnauthenticated

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { projectsQuery, sessionQuery } from "../api/queries";
+import { apiGet } from "../api/client";
+import { projectsQuery, seancePaths, sessionQuery } from "../api/queries";
 import { useDocumentTitle } from "../components/title";
 import { Avatar } from "../components/ui";
 import { useSession } from "../session";
@@ -91,6 +92,17 @@ export function Account() {
         </label>
       </section>
 
+      <section className="section" aria-labelledby="export-heading">
+        <h2 id="export-heading" className="section-title">
+          Your comments
+        </h2>
+        <p className="muted">
+          Conn keeps every comment, version, and tombstone for the life of its Project. Download
+          everything you wrote, in every Project, as JSON.
+        </p>
+        <ExportComments />
+      </section>
+
       <section className="section" aria-labelledby="session-heading">
         <h2 id="session-heading" className="section-title">
           Session
@@ -105,6 +117,43 @@ export function Account() {
         </button>
       </section>
     </div>
+  );
+}
+
+function ExportComments() {
+  const [state, setState] = useState<"idle" | "working" | "failed">("idle");
+  const download = async () => {
+    setState("working");
+    try {
+      const export_ = (await apiGet<unknown>(seancePaths.export)).data;
+      const blob = new Blob([JSON.stringify(export_, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "conn-comments.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      setState("idle");
+    } catch {
+      setState("failed");
+    }
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className="button button-secondary"
+        disabled={state === "working"}
+        onClick={() => void download()}
+      >
+        {state === "working" ? "Preparing…" : "Export my comments"}
+      </button>
+      {state === "failed" && (
+        <p className="notice notice-failing" role="alert">
+          Conn could not export your comments. Try again.
+        </p>
+      )}
+    </>
   );
 }
 

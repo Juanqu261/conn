@@ -229,7 +229,7 @@ func (p *Projects) ProposeResolution(ctx context.Context, actor, projectID, part
 		return Result[protocol.ResolutionProposal]{}, err
 	}
 	var result Result[protocol.ResolutionProposal]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		participant, err := tx.ParticipantByID(ctx, projectID, participantID)
 		if err != nil {
 			return err
@@ -283,7 +283,7 @@ func (p *Projects) DecideResolutionFrom(ctx context.Context, actor, projectID, c
 		return Result[protocol.ResolutionDecision]{}, err
 	}
 	var result Result[protocol.ResolutionDecision]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		role, err := tx.Role(ctx, projectID, actor)
 		if err != nil {
 			return err

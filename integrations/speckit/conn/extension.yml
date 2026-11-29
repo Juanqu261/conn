@@ -4,7 +4,7 @@ schema_version: "1.0"
 extension:
   id: conn
   name: "Conn"
-  version: "1.0.0"
+  version: "1.1.0"
   description: "Warns when another in-progress feature changes what this plan changes, and attaches review proof."
   author: "Conn"
   repository: "https://github.com/Juanqu261/conn"

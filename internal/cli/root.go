@@ -39,6 +39,11 @@ type ServerConfig struct {
 	// PublicURL is the origin users open for Conn Lab, such as
 	// http://127.0.0.1:8080. Empty when unset.
 	PublicURL string
+	// SecretKey seals bridge webhook URLs; SecretKeyPrevious holds earlier
+	// keys during rotation (decision 0014). Bridges are unavailable without
+	// SecretKey.
+	SecretKey         secret.String
+	SecretKeyPrevious secret.String
 }
 
 // ProjectEnv selects the default project for `conn mcp`.
@@ -238,7 +243,10 @@ func newServerCommand(deps Dependencies, logger *slog.Logger) *cobra.Command {
 			"  CONN_GITHUB_CLIENT_ID      public GitHub OAuth client ID that enables conn login\n" +
 			"  CONN_GITHUB_CLIENT_SECRET  secret of the same OAuth client; enables Conn Lab sign-in\n" +
 			"  CONN_PUBLIC_URL            origin users open for Conn Lab, for example\n" +
-			"                             http://127.0.0.1:8080 (plain http only on loopback)\n\n" +
+			"                             http://127.0.0.1:8080 (plain http only on loopback)\n" +
+			"  CONN_SECRET_KEY            32 random bytes in base64 that encrypt Slack and Discord\n" +
+			"                             bridge URLs; generate with: openssl rand -base64 32\n" +
+			"  CONN_SECRET_KEY_PREVIOUS   comma-separated earlier keys, kept during rotation\n\n" +
 			"Conn Lab, the web application, is served on the same origin as the API.\n\n" +
 			"The server never changes the database schema. GET /readyz reports\n" +
 			"not ready until the schema matches this build.",
@@ -250,6 +258,12 @@ func newServerCommand(deps Dependencies, logger *slog.Logger) *cobra.Command {
 				cfg.GitHubClientSecret = secret.New(value)
 			}
 			cfg.PublicURL, _ = envvalue.Lookup(deps.LookupEnv, "CONN_PUBLIC_URL")
+			if value, ok := envvalue.Lookup(deps.LookupEnv, "CONN_SECRET_KEY"); ok {
+				cfg.SecretKey = secret.New(value)
+			}
+			if value, ok := envvalue.Lookup(deps.LookupEnv, "CONN_SECRET_KEY_PREVIOUS"); ok {
+				cfg.SecretKeyPrevious = secret.New(value)
+			}
 			return deps.Serve(cmd.Context(), cfg, logger)
 		},
 	}

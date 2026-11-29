@@ -63,7 +63,7 @@ func (p *Projects) ProposeBlueprintRevision(ctx context.Context, actor, projectI
 	}
 
 	var result Result[protocol.BlueprintRevisionView]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		if err := requireOwner(ctx, tx, projectID, actor); err != nil {
 			return err
 		}
@@ -156,7 +156,7 @@ func (p *Projects) decideCharter(ctx context.Context, actor, projectID, blueprin
 	}
 
 	var result Result[protocol.CharterDecision]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		if _, err := tx.Role(ctx, projectID, actor); err != nil {
 			return err
 		}

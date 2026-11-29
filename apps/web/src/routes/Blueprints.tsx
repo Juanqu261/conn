@@ -24,6 +24,7 @@ import { Avatar, EmptyState, EvidenceBadge, ThemedLabel } from "../components/ui
 import { LABELS } from "../labels";
 import type { Names } from "../names/directory";
 import { useProjectData } from "../project";
+import { Seance } from "../seance/Seance";
 import { MarkdownText, QueryState, useProjectId, useViewer } from "./common";
 
 const DECISIONS: Record<CellDecision, string> = {
@@ -163,6 +164,14 @@ function ObjectiveSection({
           );
         }}
       </QueryState>
+      <details className="seance-disclosure">
+        <summary>Séance on this Objective</summary>
+        <Seance
+          projectId={projectId}
+          anchor={{ kind: "objective", id: objectiveId }}
+          title="Séance"
+        />
+      </details>
       {blueprints.map(({ blueprintId, summary, all }) => (
         <BlueprintRevision
           key={`${blueprintId}-${summary.revision}`}
@@ -249,6 +258,14 @@ function BlueprintRevision({
           );
         })}
       </ul>
+      <details className="seance-disclosure">
+        <summary>Séance on Blueprint revision {summary.revision}</summary>
+        <Seance
+          projectId={projectId}
+          anchor={{ kind: "blueprint_revision", id: blueprintId, revision: summary.revision }}
+          title="Séance"
+        />
+      </details>
       {deciding && (
         <CharterDialog
           projectId={projectId}

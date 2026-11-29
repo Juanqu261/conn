@@ -15,6 +15,7 @@ import {
 import { LABELS } from "../labels";
 import { type Names, RULE_LABELS, summaryLine } from "../names/directory";
 import { useProjectData } from "../project";
+import { Seance } from "../seance/Seance";
 import { DecisionDialog, PairCheck, proposalAuthor } from "../stitches/DecisionDialog";
 import { decidable, KIND_LABELS } from "../stitches/decision";
 import {
@@ -101,6 +102,7 @@ export function StitchPage() {
               <Proposals projectId={projectId} collisionId={collisionId} names={names} />
               <History pack={pack} projectId={projectId} names={names} />
               <Checks pack={pack} names={names} />
+              <Seance projectId={projectId} anchor={{ kind: "collision", id: collisionId }} />
 
               {deciding && (
                 <DecisionDialog

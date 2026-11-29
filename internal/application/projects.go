@@ -263,6 +263,10 @@ type Tx interface {
 	LastEvent(ctx context.Context, projectID uuid.UUID) (int64, error)
 	// Events returns at most limit events after the sequence, ascending.
 	Events(ctx context.Context, projectID uuid.UUID, after int64, limit int) ([]protocol.EventEnvelope, error)
+
+	SeanceTx
+	NotificationTx
+	BridgeTx
 }
 
 // Projects holds project-scoped use cases. Every operation authorizes the
@@ -271,6 +275,8 @@ type Projects struct {
 	Store Store
 	// Now defaults to the real clock.
 	Now func() time.Time
+	// Bridges configures outbound Slack and Discord bridges (decision 0014).
+	Bridges BridgeSettings
 }
 
 // CreateProject creates a Project owned by the actor. Repeating the same
@@ -288,7 +294,7 @@ func (p *Projects) CreateProject(ctx context.Context, actor uuid.UUID, input pro
 	}
 
 	var result Result[protocol.Project]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		inserted, err := tx.InsertProject(ctx, project)
 		if err != nil {
 			return err
@@ -377,7 +383,7 @@ func (p *Projects) AddMember(ctx context.Context, actor, projectID, humanID uuid
 	}
 
 	var result Result[protocol.ProjectMembership]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		if err := requireOwner(ctx, tx, projectID, actor); err != nil {
 			return err
 		}
@@ -428,7 +434,7 @@ func (p *Projects) ConnectRepository(ctx context.Context, actor, projectID uuid.
 	}
 
 	var result Result[protocol.RepositoryConnection]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		if err := requireOwner(ctx, tx, projectID, actor); err != nil {
 			return err
 		}
@@ -495,7 +501,7 @@ func (p *Projects) ResolveParticipant(ctx context.Context, actor, projectID uuid
 	}
 
 	var result Result[protocol.Participant]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		if _, err := tx.Role(ctx, projectID, actor); err != nil {
 			return err
 		}
@@ -566,7 +572,7 @@ func (p *Projects) CreateObjectiveRevision(ctx context.Context, actor, projectID
 	}
 
 	var result Result[protocol.Objective]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		if err := requireOwner(ctx, tx, projectID, actor); err != nil {
 			return err
 		}
@@ -674,7 +680,7 @@ func (p *Projects) ImportObjective(ctx context.Context, actor, projectID uuid.UU
 	}
 
 	var result Result[protocol.Objective]
-	err := p.Store.Write(ctx, func(tx Tx) error {
+	err := p.write(ctx, func(tx Tx) error {
 		if err := requireOwner(ctx, tx, projectID, actor); err != nil {
 			return err
 		}
