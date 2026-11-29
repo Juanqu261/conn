@@ -11,13 +11,21 @@ import {
 } from "@dnd-kit/core";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { boardQuery } from "../api/queries";
 import type { BoardCard, BoardView, Lane } from "../api/types";
 import { splitListeners } from "../board/drag";
 import { type BoardSearch, type Grouping, swimlanes } from "../board/filters";
 import { LANE_ORDER, LANES, movedCards, newlyAlive, refusal } from "../board/lanes";
-import { GripIcon, StitchIcon } from "../components/icons";
+import {
+  BoltIcon,
+  GripIcon,
+  JarIcon,
+  ReviewIcon,
+  StitchIcon,
+  TombstoneIcon,
+} from "../components/icons";
+import { Command, MiniCards, NextPanel, PageTop, Track, type TrackTone } from "../components/page";
 import { useDocumentTitle } from "../components/title";
 import { Avatar, EmptyState, RelativeTime, ThemedLabel } from "../components/ui";
 import { LABELS } from "../labels";
@@ -35,6 +43,7 @@ const MOVE_MS = 600;
  */
 export function IntentBoard() {
   const projectId = useProjectId();
+  const slug = useProjectSlug();
   const search = useSearch({ from: "/p/$project/board" });
   const { names, radar } = useProjectData(projectId);
   const { me } = useViewer(projectId);
@@ -69,21 +78,65 @@ export function IntentBoard() {
     };
   }, [board.data]);
 
+  const count = (lane: Lane) => board.data?.lanes.find((item) => item.lane === lane)?.count ?? 0;
+  const total = LANE_ORDER.reduce((sum, lane) => sum + count(lane), 0);
+
   return (
-    <div className="page page-wide">
-      <header className="page-header">
-        <ThemedLabel label={LABELS.board} as="h1" className="page-title" />
-        {board.data && (
-          <p className="as-of">
-            As of event {board.data.as_of_event.toLocaleString()} · released Intents stay for{" "}
-            {board.data.window_days} days
-          </p>
-        )}
-      </header>
-      <p className="page-lede">
-        Lanes follow Conn records only. Nobody moves a card: publishing, deciding a stitch,
-        analysing a revision, or attaching evidence does.
-      </p>
+    <div className="page page-wide page-dash">
+      <PageTop
+        label={LABELS.board}
+        facts={[
+          {
+            key: "total",
+            icon: <JarIcon size={16} />,
+            text: `${total.toLocaleString()} ${total === 1 ? "Intent" : "Intents"} on the board`,
+          },
+          {
+            key: "stitching",
+            icon: <StitchIcon size={16} />,
+            tone: count("stitching") > 0 ? "warning" : undefined,
+            text:
+              count("stitching") > 0
+                ? `${count("stitching")} paused by an open stitch`
+                : "Nothing paused by a stitch",
+          },
+          {
+            key: "alive",
+            icon: <ReviewIcon size={16} />,
+            tone: count("alive") > 0 ? "alive" : undefined,
+            text: `${count("alive")} ready for review`,
+          },
+        ]}
+        meta={
+          board.data && (
+            <>
+              Event {board.data.as_of_event.toLocaleString()} · released Intents stay{" "}
+              {board.data.window_days} days
+            </>
+          )
+        }
+        aside={<BoardNext view={board.data} names={names} />}
+      />
+
+      <Track
+        id="lanes-title"
+        title="How a card moves"
+        hint="Cards move on their own as records change. Select a lane to filter."
+        label="The board's lanes, with their counts"
+        slug={slug}
+        steps={LANE_ORDER.map((lane) => ({
+          key: lane,
+          icon: LANE_ICONS[lane],
+          title: <ThemedLabel label={LANES[lane]} />,
+          value: count(lane).toLocaleString(),
+          tone: count(lane) > 0 ? LANE_TONES[lane] : undefined,
+          text: LANE_TEXT[lane](board.data?.window_days ?? 14),
+          state: search.lane === lane ? "current" : count(lane) > 0 ? "done" : "todo",
+          tag: "Showing",
+          to: "/p/$project/board",
+          search: { ...search, lane: search.lane === lane ? undefined : lane },
+        }))}
+      />
 
       <Filters
         search={search}
@@ -130,6 +183,95 @@ export function IntentBoard() {
   );
 }
 
+const LANE_ICONS: Record<Lane, ReactNode> = {
+  assembling: <JarIcon />,
+  stitching: <StitchIcon />,
+  charging: <BoltIcon />,
+  alive: <ReviewIcon />,
+  buried: <TombstoneIcon />,
+};
+
+const LANE_TEXT: Record<Lane, (days: number) => string> = {
+  assembling: () => "Published; not analysed yet",
+  stitching: () => "Paused until a human decides",
+  charging: () => "Criteria need passing evidence",
+  alive: () => "The proof is in: review it",
+  buried: (days) => `Released in the last ${days} days`,
+};
+
+const LANE_TONES: Record<Lane, TrackTone | undefined> = {
+  assembling: undefined,
+  stitching: "warning",
+  charging: "review",
+  alive: "alive",
+  buried: undefined,
+};
+
+/** The board's one next step: the lane that most needs someone. */
+function BoardNext({ view, names }: { view: BoardView | undefined; names: Names }) {
+  const slug = useProjectSlug();
+  const cards = (lane: Lane) => view?.lanes.find((item) => item.lane === lane)?.cards ?? [];
+  const total = view?.lanes.reduce((sum, lane) => sum + lane.count, 0) ?? 0;
+  if (!view) return null;
+  if (total === 0) {
+    return (
+      <NextPanel title="Start the first piece of work">
+        <Command command="/conn-start" note="Run it in Kiro, or conn start in a terminal." />
+      </NextPanel>
+    );
+  }
+  const stitching = cards("stitching");
+  if (stitching.length > 0) {
+    return (
+      <NextPanel
+        title={`${stitching.length} ${stitching.length === 1 ? "Intent waits" : "Intents wait"} on a stitch`}
+        footer={
+          <Link
+            to="/p/$project/stitches"
+            params={{ project: slug }}
+            className="button button-primary"
+          >
+            Decide on Stitches
+          </Link>
+        }
+      >
+        <MiniCards cards={stitching} names={names} slug={slug} />
+      </NextPanel>
+    );
+  }
+  const lane: Lane | undefined =
+    cards("alive").length > 0 ? "alive" : cards("charging").length > 0 ? "charging" : undefined;
+  if (!lane) {
+    return (
+      <NextPanel title="Nothing waits on you">
+        <p className="next-quiet">Cards are still being built. They move here on their own.</p>
+      </NextPanel>
+    );
+  }
+  const list = cards(lane);
+  return (
+    <NextPanel
+      title={
+        lane === "alive"
+          ? `${list.length} ready for review`
+          : `${list.length} ${list.length === 1 ? "needs" : "need"} proof`
+      }
+      footer={
+        <Link
+          to="/p/$project/board"
+          params={{ project: slug }}
+          search={{ lane } as never}
+          className="button button-primary"
+        >
+          {lane === "alive" ? "Show ready work" : "Show what is missing"}
+        </Link>
+      }
+    >
+      <MiniCards cards={list} names={names} slug={slug} />
+    </NextPanel>
+  );
+}
+
 function Filters({
   search,
   names,
@@ -146,7 +288,7 @@ function Filters({
     void navigate({ search: (current) => ({ ...current, ...patch }), replace: true });
   return (
     <form
-      className="toolbar"
+      className="toolbar-card"
       aria-label="Board filters"
       onSubmit={(event) => event.preventDefault()}
     >
@@ -366,7 +508,6 @@ function LaneColumn({
             <span className="sr-only"> Intents</span>
           </span>
         </h3>
-        <p className="lane-hint">{LANES[lane].hint}</p>
       </header>
       {cards.length === 0 ? (
         <p className="lane-empty">Empty</p>
@@ -451,12 +592,7 @@ function IntentCard({
         <span>{names.human(card.owner_human_id)}</span>
         <span className="muted">· {names.objective(card.objective_id)}</span>
       </p>
-      {(card.repository_id || card.branch_ref) && (
-        <p className="row-meta mono">
-          {card.repository_id ? names.repository(card.repository_id) : "No repository"}
-          {card.branch_ref ? ` · ${card.branch_ref}` : ""}
-        </p>
-      )}
+      {card.branch_ref && <p className="row-meta mono">{card.branch_ref}</p>}
       <div className="slab-card-facts">
         {stitches > 0 && (
           <span className="bolts" title="Open stitches on this revision">
@@ -474,7 +610,9 @@ function IntentCard({
           <span className="evidence-age muted">No evidence yet</span>
         )}
       </div>
-      <p className="slab-card-reason">{card.reason.facts_markdown}</p>
+      <p className="slab-card-reason clamp" title={card.reason.facts_markdown}>
+        {card.reason.facts_markdown}
+      </p>
       {flashing && <span className="alive-tag">It's alive!</span>}
     </article>
   );

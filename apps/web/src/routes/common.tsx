@@ -66,8 +66,35 @@ export function QueryState({
  * breaks. No Markdown is ever turned into HTML, so nothing in a record can
  * inject markup.
  */
-export function MarkdownText({ text, className }: { text: string; className?: string }) {
+export function MarkdownText({
+  text,
+  className,
+}: {
+  text: string;
+  className?: string | undefined;
+}) {
   return <div className={["prose-text", className].filter(Boolean).join(" ")}>{text}</div>;
+}
+
+/**
+ * Long record text folded to three lines, with a toggle to read the rest.
+ * Short text shows in full with no toggle.
+ */
+export function FoldText({ text, className }: { text: string; className?: string | undefined }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 280 || text.split("\n").length > 3;
+  if (!long) return <MarkdownText text={text} className={className} />;
+  return (
+    <div className="fold">
+      <MarkdownText
+        text={text}
+        className={[open ? "" : "clamp", className].filter(Boolean).join(" ")}
+      />
+      <button type="button" className="link-button fold-toggle" onClick={() => setOpen(!open)}>
+        {open ? "Show less" : "Read all"}
+      </button>
+    </div>
+  );
 }
 
 /** "View on GitHub" for a GitHub remote and branch; undefined otherwise. Conn makes no GitHub call. */

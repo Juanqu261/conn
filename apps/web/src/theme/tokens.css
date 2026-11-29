@@ -97,6 +97,17 @@
   --shadow: 0 1px 0 rgb(26 31 28 / 0.06), 0 8px 24px rgb(26 31 28 / 0.08);
 }
 
+/*
+ * Brand artwork (the logo mark and favicon) keeps the same colours in both
+ * themes: it always sits on its own formaldehyde tile.
+ */
+:root {
+  --brand-tile: #2e4d43;
+  --brand-thread: #b9c7be;
+  --brand-node: #b49cff;
+  --brand-spark: #c8ff3d;
+}
+
 :root {
   --font-ui: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", monospace;

@@ -19,7 +19,9 @@ import type {
   SemanticClaimCandidate,
 } from "../api/types";
 import { LANES } from "../board/lanes";
-import { ExternalIcon } from "../components/icons";
+import { type Milestone, Stepper } from "../components/flow";
+import { BranchIcon, CommitIcon, ExternalIcon } from "../components/icons";
+import { NextPanel, PageTop } from "../components/page";
 import { useDocumentTitle } from "../components/title";
 import {
   Avatar,
@@ -53,6 +55,69 @@ const TABS: Array<{ value: SpecimenTab; text: string }> = [
   { value: "review", text: "Review packet" },
   { value: "seance", text: "Séance" },
 ];
+
+const MILESTONES = [
+  "Published",
+  "Analysed",
+  "Clear of stitches",
+  "Proven",
+  "Ready for review",
+  "Released",
+] as const;
+
+// Where each lane sits on the Intent's path; Stitching blocks the path.
+const LANE_AT: Record<Lane, number> = {
+  assembling: 1,
+  stitching: 2,
+  charging: 3,
+  alive: 4,
+  buried: 6,
+};
+
+/** The Intent's path from published to released, and what moves it on. */
+function IntentProgress({ lane, card }: { lane: Lane; card: BoardCard }) {
+  const at = LANE_AT[lane];
+  const milestones: Milestone[] = MILESTONES.map((title, index) => ({
+    key: title,
+    title,
+    state:
+      index < at ? "done" : index === at ? (lane === "stitching" ? "blocked" : "current") : "todo",
+  }));
+  const action =
+    lane === "stitching"
+      ? { tab: "stitches" as const, text: "Open its stitches" }
+      : lane === "alive"
+        ? { tab: "review" as const, text: "Read the review packet" }
+        : lane === "charging"
+          ? { tab: "overview" as const, text: "See what is missing" }
+          : undefined;
+  return (
+    <NextPanel
+      pill="Where it stands"
+      quiet={!action}
+      title={<ThemedLabel label={LANES[lane]} />}
+      footer={
+        action && (
+          <Link
+            from="/p/$project/intents/$intent"
+            search={(s) => ({ ...s, tab: action.tab })}
+            className="button button-primary"
+          >
+            {action.text}
+          </Link>
+        )
+      }
+    >
+      <Stepper milestones={milestones} label="Where this Intent stands" />
+      <p className="status-line">{card.reason.facts_markdown}</p>
+      {card.reason.next_step && (
+        <p className="status-next">
+          <strong>Next:</strong> {card.reason.next_step}
+        </p>
+      )}
+    </NextPanel>
+  );
+}
 
 const PROVENANCE: Record<string, string> = {
   observed_run: "observed on a participant's machine",
@@ -97,7 +162,7 @@ export function Specimen() {
   }
 
   return (
-    <div className="page">
+    <div className="page page-dash">
       <QueryState query={current} what="this Intent">
         {() => {
           if (!view || !latest) return null;
@@ -109,138 +174,153 @@ export function Specimen() {
           const isCurrent = revisionData.revision === latest;
           return (
             <>
-              <header className="specimen-header">
-                <p className="eyebrow">
-                  <ThemedLabel label={LABELS.specimen} />
-                </p>
-                <h1 className="page-title specimen-title">
-                  {summaryLine(revisionData.summary_markdown)}
-                </h1>
-                {lane && card && (
-                  <p className={`lane-badge lane-${lane}`}>
-                    <strong>
-                      <ThemedLabel label={LANES[lane]} />
-                    </strong>{" "}
-                    — {card.reason.facts_markdown}
-                  </p>
-                )}
-                <p className="specimen-meta">
-                  <Avatar human={names.humanRecord(view.owner_human_id)} size={22} />{" "}
-                  {names.human(view.owner_human_id)} · {names.objective(revisionData.objective_id)}{" "}
-                  rev {revisionData.objective_revision} ·{" "}
-                  <span className="mono">
-                    {revisionData.repository_id
-                      ? names.repository(revisionData.repository_id)
-                      : "No repository"}
-                  </span>
-                  {revisionData.branch_ref && (
-                    <span className="mono"> · {revisionData.branch_ref}</span>
-                  )}
-                  {(revisionData.base_revision_ref || revisionData.head_revision_ref) && (
-                    <span className="mono">
-                      {" "}
-                      · base {shortCommit(revisionData.base_revision_ref) || "unknown"} → head{" "}
-                      {shortCommit(revisionData.head_revision_ref) || "unknown"}
-                    </span>
-                  )}
-                  {view.status !== "active" && <span> · {view.status}</span>}
-                </p>
-                <div className="specimen-actions">
-                  {github && (
-                    <a
-                      className="button button-secondary button-small"
-                      href={github}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                    >
-                      <ExternalIcon size={14} /> View on GitHub
-                    </a>
-                  )}
-                  <label className="field">
-                    <span>Revision</span>
-                    <select
-                      value={revisionData.revision}
-                      onChange={(event) => {
-                        const value = Number(event.target.value);
-                        void navigate({
-                          search: (s) => ({ ...s, revision: value === latest ? undefined : value }),
-                          replace: true,
-                        });
-                      }}
-                    >
-                      {Array.from({ length: latest }, (_, i) => latest - i).map((value) => (
-                        <option key={value} value={value}>
-                          Revision {value}
-                          {value === latest ? " (current)" : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                {!isCurrent && (
-                  <p className="notice notice-warning">
-                    You are reading revision {revisionData.revision}. The current revision is{" "}
-                    {latest}; lanes, stitches, and the review packet describe the current revision.
-                  </p>
-                )}
-              </header>
-
-              <Tabs.Root
-                value={tab}
-                onValueChange={(value) =>
-                  void navigate({
-                    search: (s) => ({ ...s, tab: value as SpecimenTab }),
-                    replace: true,
-                  })
+              <PageTop
+                label={LABELS.specimen}
+                title={summaryLine(revisionData.summary_markdown)}
+                facts={[
+                  {
+                    key: "owner",
+                    icon: <Avatar human={names.humanRecord(view.owner_human_id)} size={18} />,
+                    text: (
+                      <>
+                        {names.human(view.owner_human_id)} ·{" "}
+                        {names.objective(revisionData.objective_id)} rev{" "}
+                        {revisionData.objective_revision}
+                        {view.status !== "active" && ` · ${view.status}`}
+                      </>
+                    ),
+                  },
+                  {
+                    key: "branch",
+                    icon: <BranchIcon size={16} />,
+                    text: (
+                      <span className="mono">
+                        {revisionData.repository_id
+                          ? names.repository(revisionData.repository_id)
+                          : "No repository"}
+                        {revisionData.branch_ref && ` · ${revisionData.branch_ref}`}
+                      </span>
+                    ),
+                  },
+                  ...(revisionData.base_revision_ref || revisionData.head_revision_ref
+                    ? [
+                        {
+                          key: "commits",
+                          icon: <CommitIcon size={16} />,
+                          text: (
+                            <span className="mono">
+                              base {shortCommit(revisionData.base_revision_ref) || "unknown"} → head{" "}
+                              {shortCommit(revisionData.head_revision_ref) || "unknown"}
+                            </span>
+                          ),
+                        },
+                      ]
+                    : []),
+                ]}
+                actions={
+                  <>
+                    <label className="field">
+                      <span>Revision</span>
+                      <select
+                        value={revisionData.revision}
+                        onChange={(event) => {
+                          const value = Number(event.target.value);
+                          void navigate({
+                            search: (s) => ({
+                              ...s,
+                              revision: value === latest ? undefined : value,
+                            }),
+                            replace: true,
+                          });
+                        }}
+                      >
+                        {Array.from({ length: latest }, (_, i) => latest - i).map((value) => (
+                          <option key={value} value={value}>
+                            Revision {value}
+                            {value === latest ? " (current)" : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {github && (
+                      <a
+                        className="button button-secondary button-small"
+                        href={github}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                      >
+                        <ExternalIcon size={14} /> View on GitHub
+                      </a>
+                    )}
+                  </>
                 }
-              >
-                <Tabs.List className="tabs" aria-label="Intent views">
-                  {TABS.map((item) => (
-                    <Tabs.Trigger key={item.value} value={item.value} className="tab">
-                      {item.text}
-                      {item.value === "stitches" && card
-                        ? ` ${card.open_collision_ids.length}`
-                        : ""}
-                    </Tabs.Trigger>
-                  ))}
-                </Tabs.List>
-                <Tabs.Content value="overview" className="tab-panel">
-                  <RevisionLabel revision={revisionData.revision} />
-                  <Overview
-                    view={view}
-                    projectId={projectId}
-                    intentId={intentId}
-                    current={isCurrent}
-                  />
-                </Tabs.Content>
-                <Tabs.Content value="claims" className="tab-panel">
-                  <RevisionLabel revision={revisionData.revision} />
-                  <Claims
-                    view={view}
-                    projectId={projectId}
-                    intentId={intentId}
-                    current={isCurrent}
-                  />
-                </Tabs.Content>
-                <Tabs.Content value="stitches" className="tab-panel">
-                  <RevisionLabel revision={latest} note="Stitches on the current revision" />
-                  <Stitches projectId={projectId} intentId={intentId} slug={slug} />
-                </Tabs.Content>
-                <Tabs.Content value="evidence" className="tab-panel">
-                  <RevisionLabel
-                    revision={latest}
-                    note="Evidence attached to this Intent, newest first"
-                  />
-                  <Evidence projectId={projectId} intentId={intentId} />
-                </Tabs.Content>
-                <Tabs.Content value="review" className="tab-panel">
-                  <RevisionLabel revision={latest} note="Review packet of the current revision" />
-                  <Packet projectId={projectId} intentId={intentId} />
-                </Tabs.Content>
-                <Tabs.Content value="seance" className="tab-panel">
-                  <Seance projectId={projectId} anchor={{ kind: "intent", id: intentId }} />
-                </Tabs.Content>
-              </Tabs.Root>
+                aside={lane && card ? <IntentProgress lane={lane} card={card} /> : undefined}
+              />
+              {!isCurrent && (
+                <p className="notice notice-warning">
+                  You are reading revision {revisionData.revision}. The current revision is {latest}
+                  ; lanes, stitches, and the review packet describe the current revision.
+                </p>
+              )}
+
+              <div className="record-tabs">
+                <Tabs.Root
+                  value={tab}
+                  onValueChange={(value) =>
+                    void navigate({
+                      search: (s) => ({ ...s, tab: value as SpecimenTab }),
+                      replace: true,
+                    })
+                  }
+                >
+                  <Tabs.List className="tabs" aria-label="Intent views">
+                    {TABS.map((item) => (
+                      <Tabs.Trigger key={item.value} value={item.value} className="tab">
+                        {item.text}
+                        {item.value === "stitches" && card
+                          ? ` ${card.open_collision_ids.length}`
+                          : ""}
+                      </Tabs.Trigger>
+                    ))}
+                  </Tabs.List>
+                  <Tabs.Content value="overview" className="tab-panel">
+                    <RevisionLabel revision={revisionData.revision} />
+                    <Overview
+                      view={view}
+                      projectId={projectId}
+                      intentId={intentId}
+                      current={isCurrent}
+                    />
+                  </Tabs.Content>
+                  <Tabs.Content value="claims" className="tab-panel">
+                    <RevisionLabel revision={revisionData.revision} />
+                    <Claims
+                      view={view}
+                      projectId={projectId}
+                      intentId={intentId}
+                      current={isCurrent}
+                    />
+                  </Tabs.Content>
+                  <Tabs.Content value="stitches" className="tab-panel">
+                    <RevisionLabel revision={latest} note="Stitches on the current revision" />
+                    <Stitches projectId={projectId} intentId={intentId} slug={slug} />
+                  </Tabs.Content>
+                  <Tabs.Content value="evidence" className="tab-panel">
+                    <RevisionLabel
+                      revision={latest}
+                      note="Evidence attached to this Intent, newest first"
+                    />
+                    <Evidence projectId={projectId} intentId={intentId} />
+                  </Tabs.Content>
+                  <Tabs.Content value="review" className="tab-panel">
+                    <RevisionLabel revision={latest} note="Review packet of the current revision" />
+                    <Packet projectId={projectId} intentId={intentId} />
+                  </Tabs.Content>
+                  <Tabs.Content value="seance" className="tab-panel">
+                    <Seance projectId={projectId} anchor={{ kind: "intent", id: intentId }} />
+                  </Tabs.Content>
+                </Tabs.Root>
+              </div>
             </>
           );
         }}

@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, useSearch } from "@tanstack/react-router";
 import { labStatusQuery, sessionQuery } from "../api/queries";
-import { BoltIcon } from "../components/icons";
+import { BoltIcon, JarIcon, StitchIcon } from "../components/icons";
+import { Logo } from "../components/Logo";
 import { useDocumentTitle } from "../components/title";
 import { signInHref } from "../session";
 
@@ -37,16 +38,36 @@ export function SignIn() {
   return (
     <main className="signin">
       <div className="signin-card">
-        <span className="signin-bolt" aria-hidden="true">
-          <BoltIcon size={40} />
-        </span>
         <h1 className="signin-title">
-          <span className="wordmark-large">Conn Lab</span>
+          <span className="sr-only">Conn Lab</span>
+          <span aria-hidden="true">
+            <Logo size={64} stitched />
+          </span>
         </h1>
         <p className="signin-tagline">
           It's alive. See what your team is stitching together, where it collides, and what is
           proven.
         </p>
+        <ol className="signin-steps" aria-label="What Conn does">
+          <li>
+            <strong>
+              <JarIcon size={16} /> Publish
+            </strong>
+            Agents say what they will change before editing.
+          </li>
+          <li>
+            <strong>
+              <StitchIcon size={16} /> Collide
+            </strong>
+            Conn warns when two pieces of work overlap.
+          </li>
+          <li>
+            <strong>
+              <BoltIcon size={16} /> Prove
+            </strong>
+            Reviewers see what each change verified.
+          </li>
+        </ol>
 
         {error && ERRORS[error] && (
           <p className="notice notice-warning" role="alert">

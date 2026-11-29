@@ -4,9 +4,10 @@ import { useState } from "react";
 import { apiSend } from "../api/client";
 import { notificationsQuery, preferencesQuery, projectKey, seancePaths } from "../api/queries";
 import type { Notification, NotificationKind, NotificationPreferences, UUID } from "../api/types";
-import { BellIcon } from "../components/icons";
+import { BellIcon, PersonIcon } from "../components/icons";
+import { Card, PageTop, Quiet } from "../components/page";
 import { useDocumentTitle } from "../components/title";
-import { EmptyState, RelativeTime, ThemedLabel } from "../components/ui";
+import { RelativeTime } from "../components/ui";
 import type { Segment } from "../feed/sentences";
 import { LABELS } from "../labels";
 import { useProjectData } from "../project";
@@ -56,50 +57,68 @@ export function BellTower() {
     });
 
   return (
-    <div className="page page-narrow">
-      <header className="page-header">
-        <ThemedLabel label={LABELS.bell} as="h1" className="page-title" />
-        <p className="muted">
-          Only you see these. Mentions, replies, and changes on your own work.
-        </p>
-      </header>
+    <div className="page page-narrow page-dash">
+      <PageTop
+        label={LABELS.bell}
+        facts={[
+          {
+            key: "unread",
+            icon: <BellIcon size={16} />,
+            tone: (list.data?.unread_count ?? 0) > 0 ? "warning" : undefined,
+            text: `${list.data?.unread_count ?? 0} unread`,
+          },
+          {
+            key: "private",
+            icon: <PersonIcon size={16} />,
+            text: "Only you see these: mentions, replies, and changes on your work",
+          },
+        ]}
+        actions={
+          role === "owner" && (
+            <Link
+              className="button button-secondary button-small"
+              to="/p/$project/bridges"
+              params={{ project: slug }}
+            >
+              Slack and Discord bridges
+            </Link>
+          )
+        }
+      />
       <QueryState query={list} what="your notifications">
         {() => {
           const notifications = list.data?.notifications ?? [];
           return (
-            <section className="section" aria-label="Notifications">
-              <div className="row-actions bell-actions">
-                <button
-                  type="button"
-                  className="button button-secondary button-small"
-                  disabled={selected.size === 0 || mark.isPending}
-                  onClick={() => mark.mutate({ read: true, ids: [...selected] })}
-                >
-                  Mark selected read
-                </button>
-                <button
-                  type="button"
-                  className="button button-secondary button-small"
-                  disabled={(list.data?.unread_count ?? 0) === 0 || mark.isPending}
-                  onClick={() => mark.mutate({ read: true, all: true })}
-                >
-                  Mark all read
-                </button>
-                {role === "owner" && (
-                  <Link
+            <Card
+              id="bell-list-title"
+              title="Notifications"
+              count={notifications.length}
+              action={
+                <div className="row-actions bell-actions">
+                  <button
+                    type="button"
                     className="button button-secondary button-small"
-                    to="/p/$project/bridges"
-                    params={{ project: slug }}
+                    disabled={selected.size === 0 || mark.isPending}
+                    onClick={() => mark.mutate({ read: true, ids: [...selected] })}
                   >
-                    Slack and Discord bridges
-                  </Link>
-                )}
-              </div>
+                    Mark selected read
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-secondary button-small"
+                    disabled={(list.data?.unread_count ?? 0) === 0 || mark.isPending}
+                    onClick={() => mark.mutate({ read: true, all: true })}
+                  >
+                    Mark all read
+                  </button>
+                </div>
+              }
+            >
               {notifications.length === 0 ? (
-                <EmptyState title="The bell is quiet.">
-                  You hear it when someone mentions you, replies to you, or touches your Intents and
-                  Charters.
-                </EmptyState>
+                <Quiet icon={<BellIcon />}>
+                  The bell is quiet. It rings when someone mentions you, replies to you, or touches
+                  your Intents and Charters.
+                </Quiet>
               ) : (
                 <ol className="list bell-list">
                   {notifications.map((notification) => (
@@ -121,7 +140,7 @@ export function BellTower() {
                   ))}
                 </ol>
               )}
-            </section>
+            </Card>
           );
         }}
       </QueryState>

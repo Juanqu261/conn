@@ -85,6 +85,24 @@ export function usePlainLabels(): boolean {
   return useSyncExternalStore(subscribe, () => plainLabels);
 }
 
+// Each page's "How this works" guide starts open and can be folded away; the
+// choice is remembered per browser and per guide.
+const guideKey = (id: string) => `conn-lab.guide.${id}`;
+const foldedGuides = new Map<string, boolean>();
+
+export function setGuideFolded(id: string, folded: boolean): void {
+  foldedGuides.set(id, folded);
+  write(guideKey(id), folded ? "folded" : null);
+  emit();
+}
+
+export function useGuideFolded(id: string): boolean {
+  return useSyncExternalStore(subscribe, () => {
+    if (!foldedGuides.has(id)) foldedGuides.set(id, read(guideKey(id)) === "folded");
+    return foldedGuides.get(id) ?? false;
+  });
+}
+
 export function lastProject(): string | null {
   return read(KEYS.project);
 }

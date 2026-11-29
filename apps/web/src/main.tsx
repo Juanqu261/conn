@@ -5,6 +5,10 @@ import "./theme/tokens.css";
 import "./styles/app.css";
 import "./styles/board.css";
 import "./styles/seance.css";
+import "./styles/guide.css";
+import "./styles/motion.css";
+import "./styles/dash.css";
+import "./styles/surfaces.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";

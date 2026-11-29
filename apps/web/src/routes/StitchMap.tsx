@@ -2,8 +2,10 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { Core, ElementDefinition, StylesheetJson } from "cytoscape";
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import type { CollisionState } from "../api/types";
+import { BlueprintIcon, JarIcon, StitchIcon } from "../components/icons";
+import { NextPanel, PageTop } from "../components/page";
 import { useDocumentTitle } from "../components/title";
-import { CollisionBadge, EmptyState, OutcomeBadge, ThemedLabel } from "../components/ui";
+import { CollisionBadge, EmptyState, OutcomeBadge } from "../components/ui";
 import { LABELS } from "../labels";
 import { buildMap, type MapModel, traversalOrder } from "../map/model";
 import { type Names, RULE_LABELS } from "../names/directory";
@@ -52,14 +54,48 @@ export function StitchMap() {
     void navigate({ to: "/p/$project/stitches/$collision", params: { project: slug, collision } });
 
   return (
-    <div className="page page-wide">
-      <header className="page-header">
-        <ThemedLabel label={LABELS.stitchMap} as="h1" className="page-title" />
-        {radar.data && (
-          <p className="as-of">As of event {radar.data.as_of_event.toLocaleString()}</p>
-        )}
-      </header>
-      <div className="toolbar">
+    <div className="page page-wide page-dash">
+      <PageTop
+        label={LABELS.stitchMap}
+        facts={
+          radar.data
+            ? [
+                {
+                  key: "intents",
+                  icon: <JarIcon size={16} />,
+                  text: `${radar.data.active_intents.length} active Intents`,
+                },
+                {
+                  key: "stitches",
+                  icon: <StitchIcon size={16} />,
+                  tone: radar.data.open_collisions.length > 0 ? "warning" : undefined,
+                  text: `${radar.data.open_collisions.length} open or under-review stitches`,
+                },
+                {
+                  key: "objectives",
+                  icon: <BlueprintIcon size={16} />,
+                  text: `${radar.data.objectives.length} Objectives`,
+                },
+              ]
+            : []
+        }
+        meta={radar.data && <>Event {radar.data.as_of_event.toLocaleString()}</>}
+        aside={
+          <NextPanel pill="How to read it" quiet title="Boxes, nodes, and lines">
+            <MapSketch />
+            <ul className="map-guide-hints">
+              <li>
+                <strong>Boxes</strong> are Objectives; <strong>nodes</strong> are Intents.
+              </li>
+              <li>
+                A <strong>line</strong> is a stitch: two Intents changing the same thing.
+              </li>
+              <li>Select one to open it. Focus an Intent to see only its neighbours.</li>
+            </ul>
+          </NextPanel>
+        }
+      />
+      <div className="toolbar-card">
         <fieldset className="segmented">
           <legend className="sr-only">Map view</legend>
           {(["graph", "table"] as const).map((value) => (
@@ -99,7 +135,7 @@ export function StitchMap() {
             );
           }
           return (
-            <>
+            <section className="section map-section" aria-label="The map">
               {model.omissions.length > 0 && (
                 <div className="notice notice-warning" role="status">
                   <ul>
@@ -137,11 +173,39 @@ export function StitchMap() {
                   <span className="legend-marker" aria-hidden="true" /> failing pair check
                 </li>
               </ul>
-            </>
+            </section>
           );
         }}
       </QueryState>
     </div>
+  );
+}
+
+/** A small, labelled drawing of what the map's shapes mean. */
+function MapSketch() {
+  return (
+    <svg className="map-sketch" viewBox="0 0 300 120" aria-hidden="true" focusable="false">
+      <rect className="sketch-box" x="6" y="18" width="128" height="94" rx="10" />
+      <rect className="sketch-box" x="176" y="18" width="118" height="94" rx="10" />
+      <text className="sketch-label" x="70" y="12" textAnchor="middle">
+        Objective
+      </text>
+      <text className="sketch-label" x="235" y="12" textAnchor="middle">
+        Objective
+      </text>
+      <path className="sketch-edge-resolved" d="M48 52 92 84" />
+      <path className="sketch-edge-open" d="M106 84Q160 96 216 66" />
+      <rect className="sketch-node" x="30" y="36" width="34" height="34" rx="8" />
+      <rect className="sketch-node" x="88" y="70" width="34" height="34" rx="8" />
+      <rect className="sketch-node" x="210" y="48" width="34" height="34" rx="8" />
+      <circle className="sketch-marker" cx="160" cy="86" r="5" />
+      <text className="sketch-label sketch-label-strong" x="160" y="73" textAnchor="middle">
+        stitch
+      </text>
+      <text className="sketch-label" x="47" y="86" textAnchor="middle">
+        Intent
+      </text>
+    </svg>
   );
 }
 

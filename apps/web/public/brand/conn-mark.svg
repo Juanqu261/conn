@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <title>Conn</title>
+  <rect width="48" height="48" rx="12" fill="#2E4D43"/>
+  <path d="M11 24Q17.5 5 24 24Q30.5 43 37 24M11 24Q17.5 43 24 24Q30.5 5 37 24" fill="none" stroke="#B9C7BE" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M15.5 12.5l4 4M15.5 35.5l4-4M28.5 31.5l4 4M28.5 16.5l4-4" fill="none" stroke="#B9C7BE" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="11" cy="24" r="4" fill="#B49CFF" stroke="#2E4D43" stroke-width="2"/>
+  <circle cx="37" cy="24" r="4" fill="#B49CFF" stroke="#2E4D43" stroke-width="2"/>
+  <circle cx="24" cy="24" r="5.5" fill="#C8FF3D" stroke="#2E4D43" stroke-width="2"/>
+</svg>

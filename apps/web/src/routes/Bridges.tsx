@@ -3,6 +3,8 @@ import { useId, useState } from "react";
 import { ApiError, apiPost, apiSend } from "../api/client";
 import { bridgesQuery, projectKey, seancePaths } from "../api/queries";
 import type { Bridge, BridgeEventKind, BridgeTestResult, UUID } from "../api/types";
+import { BoltIcon, CrossIcon, StitchIcon } from "../components/icons";
+import { PageTop } from "../components/page";
 import { useDocumentTitle } from "../components/title";
 import { EmptyState, RelativeTime } from "../components/ui";
 import { useProjectData } from "../project";
@@ -33,15 +35,32 @@ export function Bridges() {
   const bridges = useQuery({ ...bridgesQuery(projectId), enabled: role === "owner" });
   useDocumentTitle("Bridges");
   return (
-    <div className="page page-narrow">
-      <header className="page-header">
-        <h1 className="page-title">Slack and Discord bridges</h1>
-        <p className="muted">
-          Conn posts collisions and decisions where your team already talks, with a link back to the
-          Lab. Messages carry names and the event sentence only, never comments or rationale. Conn
-          never reads from Slack or Discord.
-        </p>
-      </header>
+    <div className="page page-narrow page-dash">
+      <PageTop
+        label={{ themed: "Bridges", plain: "Slack and Discord bridges" }}
+        facts={[
+          {
+            key: "posts",
+            icon: <BoltIcon size={16} />,
+            text: "Posts collisions and decisions where your team already talks",
+          },
+          {
+            key: "content",
+            icon: <StitchIcon size={16} />,
+            text: "Names, the event sentence, and a Lab link; never comments or rationale",
+          },
+          {
+            key: "reads",
+            icon: <CrossIcon size={16} />,
+            text: "Conn never reads from Slack or Discord",
+          },
+        ]}
+        meta={
+          bridges.data
+            ? `${bridges.data.bridges.length} ${bridges.data.bridges.length === 1 ? "bridge" : "bridges"}`
+            : undefined
+        }
+      />
       {role !== "owner" ? (
         <EmptyState title="Only Project owners manage bridges.">
           Ask a Project owner to add or change a bridge.
@@ -63,11 +82,16 @@ export function Bridges() {
                     Add a Slack or Discord webhook below.
                   </EmptyState>
                 ) : (
-                  <ul className="list bridge-list">
-                    {data.bridges.map((bridge) => (
-                      <BridgeRow key={bridge.bridge_id} projectId={projectId} bridge={bridge} />
-                    ))}
-                  </ul>
+                  <section className="section" aria-labelledby="bridges-title">
+                    <h2 id="bridges-title" className="section-title">
+                      Your bridges
+                    </h2>
+                    <ul className="list bridge-list">
+                      {data.bridges.map((bridge) => (
+                        <BridgeRow key={bridge.bridge_id} projectId={projectId} bridge={bridge} />
+                      ))}
+                    </ul>
+                  </section>
                 )}
                 {data.available && <AddBridge projectId={projectId} />}
               </>

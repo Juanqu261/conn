@@ -10,13 +10,22 @@ import {
 } from "@dnd-kit/core";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { collisionsInStateQuery } from "../api/queries";
 import type { CollisionAssessment, CollisionState, UUID } from "../api/types";
 import { splitListeners } from "../board/drag";
-import { GripIcon } from "../components/icons";
+import {
+  BoltIcon,
+  CheckIcon,
+  CrossIcon,
+  DiamondIcon,
+  GripIcon,
+  ScalesIcon,
+  StitchIcon,
+} from "../components/icons";
+import { NextPanel, PageTop, StitchPair, Track, type TrackTone } from "../components/page";
 import { useDocumentTitle } from "../components/title";
-import { Avatar, CollisionBadge, OutcomeBadge, ThemedLabel } from "../components/ui";
+import { Avatar, CollisionBadge, OutcomeBadge } from "../components/ui";
 import { LABELS } from "../labels";
 import { type Names, RULE_LABELS } from "../names/directory";
 import { useProjectData } from "../project";
@@ -45,6 +54,7 @@ interface Deciding {
  */
 export function CollisionBoard() {
   const projectId = useProjectId();
+  const slug = useProjectSlug();
   const { radar, names } = useProjectData(projectId);
   const stale = useQuery(collisionsInStateQuery(projectId, "stale"));
   const [deciding, setDeciding] = useState<Deciding | undefined>();
@@ -63,19 +73,136 @@ export function CollisionBoard() {
     }
   };
 
+  const all = [...(radar.data?.open_collisions ?? []), ...(radar.data?.decided_collisions ?? [])];
+  const inState = (state: CollisionState) =>
+    state === "stale"
+      ? (stale.data?.collisions ?? [])
+      : all.filter((collision) => collision.state === state);
+  const open = inState("open");
+  const failing = (radar.data?.open_collisions ?? []).filter(
+    (c) => c.latest_combination_outcome && c.latest_combination_outcome !== "passing",
+  );
+  const first = open[0] ?? inState("under_review")[0];
+  const outcome = (state: CollisionState, icon: ReactNode, tone: TrackTone | undefined) => {
+    const count = inState(state).length;
+    return {
+      key: state,
+      icon,
+      title: COLUMNS.find((column) => column.state === state)?.title ?? state,
+      value: count.toLocaleString(),
+      tone: count > 0 ? tone : undefined,
+      text: COLUMNS.find((column) => column.state === state)?.hint,
+      state: count > 0 ? ("done" as const) : ("todo" as const),
+    };
+  };
+
   return (
-    <div className="page page-wide">
-      <header className="page-header">
-        <ThemedLabel label={LABELS.stitchBoard} as="h1" className="page-title" />
-        {radar.data && (
-          <p className="as-of">As of event {radar.data.as_of_event.toLocaleString()}</p>
-        )}
-      </header>
-      <p className="page-lede">
-        Drag an open stitch to a column, or focus a card and press <kbd className="kbd">d</kbd>, to
-        review both sides and record a decision. Decided and stale stitches change only through a
-        new decision or a new Intent revision.
-      </p>
+    <div className="page page-wide page-dash">
+      <PageTop
+        label={LABELS.stitchBoard}
+        facts={[
+          {
+            key: "open",
+            icon: <StitchIcon size={16} />,
+            tone: open.length > 0 ? "warning" : undefined,
+            text:
+              open.length > 0
+                ? `${open.length} open ${open.length === 1 ? "stitch waits" : "stitches wait"} on a human`
+                : "No open stitch",
+          },
+          {
+            key: "review",
+            icon: <DiamondIcon size={16} />,
+            text: `${inState("under_review").length} under review`,
+          },
+          {
+            key: "pairs",
+            icon: <BoltIcon size={16} />,
+            tone: failing.length > 0 ? "failing" : undefined,
+            text:
+              failing.length > 0
+                ? `${failing.length} pair ${failing.length === 1 ? "check" : "checks"} not passing`
+                : "No pair check failing",
+          },
+        ]}
+        meta={radar.data && <>Event {radar.data.as_of_event.toLocaleString()}</>}
+        aside={
+          first ? (
+            <NextPanel
+              title={first.state === "open" ? "Decide this stitch" : "Settle this review"}
+              footer={
+                <>
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={() =>
+                      setDeciding({ collisionId: first.collision_id, target: undefined })
+                    }
+                  >
+                    Decide…
+                  </button>
+                  <Link
+                    to="/p/$project/stitches/$collision"
+                    params={{ project: slug, collision: first.collision_id }}
+                    className="next-more"
+                  >
+                    Read both sides first
+                  </Link>
+                </>
+              }
+            >
+              <StitchPair collision={first} names={names} />
+            </NextPanel>
+          ) : radar.data ? (
+            <NextPanel title="No stitch waits on you">
+              <p className="next-quiet">
+                When two Intents change the same thing, the stitch opens here.
+              </p>
+            </NextPanel>
+          ) : undefined
+        }
+      />
+
+      <Track
+        id="decide-title"
+        title="How a stitch is decided"
+        hint="Nothing changes until you confirm in the review dialog"
+        label="A stitch's path, with this Project's counts"
+        slug={slug}
+        pulse={open.length > 0}
+        phases={[
+          { label: "Conn", span: 1 },
+          { label: "You", span: 1 },
+          { label: "The record", span: 3 },
+        ]}
+        steps={[
+          {
+            key: "opened",
+            icon: <StitchIcon />,
+            title: "Stitch opens",
+            value: open.length.toLocaleString(),
+            unit: "open",
+            tone: open.length > 0 ? "warning" : undefined,
+            text: "Two Intents change one subject",
+            state: "done",
+          },
+          {
+            key: "review",
+            icon: <ScalesIcon />,
+            title: "You decide",
+            text: (
+              <>
+                Drag a card, or focus it and press <kbd className="kbd">d</kbd>
+              </>
+            ),
+            state: open.length > 0 ? "current" : "todo",
+            tag: "Your move",
+          },
+          outcome("under_review", <DiamondIcon />, "review"),
+          outcome("resolved", <CheckIcon />, "alive"),
+          outcome("dismissed", <CrossIcon />, undefined),
+        ]}
+      />
       <QueryState query={radar} what="the stitches">
         {() => {
           const view = radar.data;
@@ -179,7 +306,6 @@ function Column({
             <span className="sr-only"> stitches</span>
           </span>
         </h2>
-        <p className="lane-hint">{column.hint}</p>
       </header>
       {note && <p className="lane-hint">{note}</p>}
       {collisions.length === 0 ? (
