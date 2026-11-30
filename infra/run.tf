@@ -110,6 +110,10 @@ resource "google_cloud_run_v2_service" "conn" {
         value = var.github_client_id
       }
       env {
+        name  = "CONN_DEMO"
+        value = tostring(var.demo)
+      }
+      env {
         name = "CONN_DATABASE_URL"
         value_source {
           secret_key_ref {
