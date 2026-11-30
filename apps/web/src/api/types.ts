@@ -24,6 +24,8 @@ export interface WebSession {
   human: Human;
   csrf_token: string;
   expires_at: Timestamp;
+  /** A demo visitor from "Try the demo" (CONN_DEMO). */
+  demo?: true;
 }
 
 export type LabSetting = "CONN_GITHUB_CLIENT_ID" | "CONN_GITHUB_CLIENT_SECRET" | "CONN_PUBLIC_URL";
@@ -31,6 +33,8 @@ export type LabSetting = "CONN_GITHUB_CLIENT_ID" | "CONN_GITHUB_CLIENT_SECRET" |
 export interface WebLabStatus {
   lab_built: boolean;
   sign_in_available: boolean;
+  /** The server offers "Try the demo" (CONN_DEMO). */
+  demo_available?: true;
   missing_settings: LabSetting[];
   lab_url?: string;
 }

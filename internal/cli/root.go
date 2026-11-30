@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"strconv"
 
 	"github.com/spf13/cobra"
 
@@ -44,6 +45,9 @@ type ServerConfig struct {
 	// SecretKey.
 	SecretKey         secret.String
 	SecretKeyPrevious secret.String
+	// Demo offers "Try the demo" on the Conn Lab sign-in page (CONN_DEMO):
+	// anyone who can reach the server can start a seeded demo visitor.
+	Demo bool
 }
 
 // ProjectEnv selects the default project for `conn mcp`.
@@ -246,7 +250,9 @@ func newServerCommand(deps Dependencies, logger *slog.Logger) *cobra.Command {
 			"                             http://127.0.0.1:8080 (plain http only on loopback)\n" +
 			"  CONN_SECRET_KEY            32 random bytes in base64 that encrypt Slack and Discord\n" +
 			"                             bridge URLs; generate with: openssl rand -base64 32\n" +
-			"  CONN_SECRET_KEY_PREVIOUS   comma-separated earlier keys, kept during rotation\n\n" +
+			"  CONN_SECRET_KEY_PREVIOUS   comma-separated earlier keys, kept during rotation\n" +
+			"  CONN_DEMO                  true offers \"Try the demo\" on the sign-in page: a fresh\n" +
+			"                             visitor with a seeded Project, without GitHub (demos only)\n\n" +
 			"Conn Lab, the web application, is served on the same origin as the API.\n\n" +
 			"The server never changes the database schema. GET /readyz reports\n" +
 			"not ready until the schema matches this build.",
@@ -263,6 +269,13 @@ func newServerCommand(deps Dependencies, logger *slog.Logger) *cobra.Command {
 			}
 			if value, ok := envvalue.Lookup(deps.LookupEnv, "CONN_SECRET_KEY_PREVIOUS"); ok {
 				cfg.SecretKeyPrevious = secret.New(value)
+			}
+			if value, ok := envvalue.Lookup(deps.LookupEnv, "CONN_DEMO"); ok {
+				demo, err := strconv.ParseBool(value)
+				if err != nil {
+					return fmt.Errorf("CONN_DEMO must be true or false, not %q", value)
+				}
+				cfg.Demo = demo
 			}
 			return deps.Serve(cmd.Context(), cfg, logger)
 		},

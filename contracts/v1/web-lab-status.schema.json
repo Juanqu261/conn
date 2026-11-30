@@ -12,6 +12,10 @@
       "type": "boolean"
     },
     "sign_in_available": { "type": "boolean" },
+    "demo_available": {
+      "description": "Present and true when the server offers \"Try the demo\" (CONN_DEMO): a fresh demo visitor with a seeded Project, without GitHub.",
+      "const": true
+    },
     "missing_settings": {
       "description": "Server settings that browser sign-in still needs. Empty when sign-in is available.",
       "type": "array",

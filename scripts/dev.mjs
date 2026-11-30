@@ -117,7 +117,12 @@ process.on("SIGINT", () => stop(0));
 process.on("SIGTERM", () => stop(0));
 
 say("• Starting conn server and Conn Lab");
-start("server", conn, ["server", "--listen", "127.0.0.1:8080"], root, { CONN_PUBLIC_URL: LAB_URL });
+// Local development offers "Try the demo" beside GitHub sign-in; set
+// CONN_DEMO=false in .env to hide it.
+start("server", conn, ["server", "--listen", "127.0.0.1:8080"], root, {
+  CONN_PUBLIC_URL: LAB_URL,
+  CONN_DEMO: value("CONN_DEMO") || "true",
+});
 start("lab", process.execPath, [vite], join(root, "apps", "web"), { CONN_LAB_API: SERVER_URL });
 
 const ready = async (url) => {
@@ -139,6 +144,9 @@ if ((await ready(`${SERVER_URL}/readyz`)) && (await ready(LAB_URL))) {
   say(`     GitHub callback ${CALLBACK_URL}`);
   say("     (the OAuth app's Authorization callback URL must be exactly this)");
   say(`     Terminal clients use conn server directly at ${SERVER_URL}`);
+  if ((value("CONN_DEMO") || "true") === "true") {
+    say('     "Try the demo" is on the sign-in page (CONN_DEMO=false in .env hides it)');
+  }
   say("  Ctrl+C stops both servers.");
   say();
 } else if (!stopping) {

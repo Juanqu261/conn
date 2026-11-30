@@ -1,8 +1,11 @@
 package protocol
 
+import "uuid"
+
 const (
 	WebSessionSchema      = "urn:conn:schema:v1:web-session"
 	WebLabStatusSchema    = "urn:conn:schema:v1:web-lab-status"
+	WebDemoAliveSchema    = "urn:conn:schema:v1:web-demo-alive"
 	WebStreamResyncSchema = "urn:conn:schema:v1:web-stream-resync"
 )
 
@@ -12,6 +15,8 @@ type WebSession struct {
 	Human     Human     `json:"human"`
 	CSRFToken string    `json:"csrf_token"`
 	ExpiresAt Timestamp `json:"expires_at"`
+	// Demo marks a demo visitor's session (CONN_DEMO).
+	Demo bool `json:"demo,omitempty"`
 }
 
 func (WebSession) SchemaID() string { return WebSessionSchema }
@@ -21,6 +26,7 @@ func (WebSession) SchemaID() string { return WebSessionSchema }
 type WebLabStatus struct {
 	LabBuilt        bool     `json:"lab_built"`
 	SignInAvailable bool     `json:"sign_in_available"`
+	DemoAvailable   bool     `json:"demo_available,omitempty"`
 	MissingSettings []string `json:"missing_settings"`
 	LabURL          string   `json:"lab_url,omitempty"`
 }
@@ -33,3 +39,10 @@ type WebStreamResync struct {
 }
 
 func (WebStreamResync) SchemaID() string { return WebStreamResyncSchema }
+
+// WebDemoAlive asks for the demo's live step in one demo Project.
+type WebDemoAlive struct {
+	ProjectID uuid.UUID `json:"project_id"`
+}
+
+func (WebDemoAlive) SchemaID() string { return WebDemoAliveSchema }
