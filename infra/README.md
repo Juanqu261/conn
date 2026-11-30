@@ -4,20 +4,20 @@ A public Conn server for demos: `conn server` with Conn Lab on Cloud Run
 (scales to zero), PostgreSQL on Neon's free plan. Expected cost is $0 within
 the Cloud Run, Artifact Registry, and Secret Manager free tiers.
 
-| Resource | What |
-| --- | --- |
-| Artifact Registry `conn` | Images; keeps the 3 newest |
-| Service account `conn-server` | Runtime identity; reads only its 3 secrets |
-| Secrets `conn-database-url`, `conn-github-client-secret`, `conn-secret-key` | Filled by `deploy.sh`, never by Terraform, so values stay out of state |
-| Cloud Run job `conn-migrate` | Runs `conn-migrate up`; executed on every image change, before the service |
-| Cloud Run service `conn` | `conn server`, public, `/readyz` startup probe, 0–2 instances, 60-minute request timeout for the live feed |
-| Budget (optional) | Alerts at 50/90/100%|
+| Resource                                                                    | What                                                                                                       |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Artifact Registry `conn`                                                    | Images; keeps the 3 newest                                                                                 |
+| Service account `conn-server`                                               | Runtime identity; reads only its 3 secrets                                                                 |
+| Secrets `conn-database-url`, `conn-github-client-secret`, `conn-secret-key` | Filled by `deploy.sh`, never by Terraform, so values stay out of state                                     |
+| Cloud Run job `conn-migrate`                                                | Runs `conn-migrate up`; executed on every image change, before the service                                 |
+| Cloud Run service `conn`                                                    | `conn server`, public, `/readyz` startup probe, 0–2 instances, 60-minute request timeout for the live feed |
+| Budget (optional)                                                           | Alerts at 50/90/100%                                                                                       |
 
 ## One-time setup
 
 1. **Neon.** Create a project (Postgres 18, region AWS us-east-1 to sit near
-   `us-east1`). Copy the **direct** connection string: untick *Connection
-   pooling*. conn server holds a `LISTEN` connection that a pooler drops.
+   `us-east1`). Copy the **direct** connection string: untick _Connection
+   pooling_. conn server holds a `LISTEN` connection that a pooler drops.
 2. **Google Cloud.** A project with billing enabled, then:
 
    ```sh
