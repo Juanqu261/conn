@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (Git ignores it) and fill in.
+
+project_id       = "your-gcp-project"
+region           = "us-east1"
+github_client_id = "Ov23li..."
+
+# Optional: a budget alert on this project, in the billing account's currency.
+# Find the ID with: gcloud billing accounts list
+# billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
+# budget_amount      = 5
