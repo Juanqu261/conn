@@ -63,6 +63,10 @@ type Tx interface {
 	// Project does not exist or the human is not a member.
 	Role(ctx context.Context, projectID, humanID uuid.UUID) (protocol.Role, error)
 	HumanExists(ctx context.Context, humanID uuid.UUID) (bool, error)
+	// HumansByGitHubLogin returns every Conn human last seen with this
+	// GitHub login, compared case-insensitively. More than one means a
+	// stored login is stale after a rename.
+	HumansByGitHubLogin(ctx context.Context, login string) ([]uuid.UUID, error)
 
 	// InsertProject stores a Project with its owner membership and event
 	// counter. It reports false, changing nothing, when the ID is taken.
@@ -370,29 +374,61 @@ func (p *Projects) ProjectMembersAs(ctx context.Context, reader Reader, projectI
 // AddMember lets the owner add an existing Conn human as a member. Adding
 // a current member returns the existing membership without a new event.
 func (p *Projects) AddMember(ctx context.Context, actor, projectID, humanID uuid.UUID) (Result[protocol.ProjectMembership], error) {
-	now := p.now()
-	membership := protocol.ProjectMembership{
-		ProjectID:      projectID,
-		HumanID:        humanID,
-		Role:           protocol.RoleMember,
-		AddedByHumanID: actor,
-		AddedAt:        protocol.NewTimestamp(now),
-	}
-	if err := validateRecord(membership); err != nil {
-		return Result[protocol.ProjectMembership]{}, err
-	}
+	return p.addMember(ctx, actor, projectID, func(ctx context.Context, tx Tx) (uuid.UUID, error) {
+		exists, err := tx.HumanExists(ctx, humanID)
+		if err != nil {
+			return uuid.UUID{}, err
+		}
+		if !exists {
+			return uuid.UUID{}, &InvalidError{Pointer: "/human_id", Message: "No Conn human has this ID. The human must run conn login first."}
+		}
+		return humanID, nil
+	})
+}
 
+// AddMemberByLogin is AddMember for a human named by GitHub login, as the
+// Lab offers it. The human must have signed in to Conn once.
+func (p *Projects) AddMemberByLogin(ctx context.Context, actor, projectID uuid.UUID, login string) (Result[protocol.ProjectMembership], error) {
+	return p.addMember(ctx, actor, projectID, func(ctx context.Context, tx Tx) (uuid.UUID, error) {
+		humans, err := tx.HumansByGitHubLogin(ctx, login)
+		if err != nil {
+			return uuid.UUID{}, err
+		}
+		switch len(humans) {
+		case 0:
+			return uuid.UUID{}, &InvalidError{Pointer: "/github_login", Message: fmt.Sprintf(
+				"No one has signed in to Conn as @%s yet. Ask them to sign in to the Lab or run conn login once, then add them again.", login)}
+		case 1:
+			return humans[0], nil
+		default:
+			return uuid.UUID{}, &InvalidError{Pointer: "/github_login", Message: fmt.Sprintf(
+				"More than one Conn human was last seen as @%s. Add them by the Conn ID on their Account page instead.", login)}
+		}
+	})
+}
+
+// addMember adds the human that resolve names, inside the owner check's
+// transaction, so a non-owner learns nothing about who has signed in.
+func (p *Projects) addMember(ctx context.Context, actor, projectID uuid.UUID, resolve func(context.Context, Tx) (uuid.UUID, error)) (Result[protocol.ProjectMembership], error) {
+	now := p.now()
 	var result Result[protocol.ProjectMembership]
 	err := p.write(ctx, func(tx Tx) error {
 		if err := requireOwner(ctx, tx, projectID, actor); err != nil {
 			return err
 		}
-		exists, err := tx.HumanExists(ctx, humanID)
+		humanID, err := resolve(ctx, tx)
 		if err != nil {
 			return err
 		}
-		if !exists {
-			return &InvalidError{Pointer: "/human_id", Message: "No Conn human has this ID. The human must run conn login first."}
+		membership := protocol.ProjectMembership{
+			ProjectID:      projectID,
+			HumanID:        humanID,
+			Role:           protocol.RoleMember,
+			AddedByHumanID: actor,
+			AddedAt:        protocol.NewTimestamp(now),
+		}
+		if err := validateRecord(membership); err != nil {
+			return err
 		}
 		inserted, err := tx.InsertMembership(ctx, membership)
 		if err != nil {

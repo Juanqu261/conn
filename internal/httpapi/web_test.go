@@ -274,8 +274,14 @@ func TestWebLab(t *testing.T) {
 		{"a browser token is refused as a bearer credential", request{method: "GET", path: "/v1/projects", bearer: aliceWeb}, 401, "unauthenticated"},
 		{"a CLI token is refused as the browser cookie", request{method: "GET", path: "/v1/projects", cookie: aliceCLI}, 401, "unauthenticated"},
 		{"a CLI token is refused by the web session route", request{method: "GET", path: "/v1/web/session", cookie: aliceCLI}, 401, "unauthenticated"},
-		{"the browser surface is read-only", request{method: "POST", path: "/v1/projects", cookie: aliceWeb, origin: labOrigin, csrf: aliceCSRF,
-			body: fmt.Sprintf(`{"project_id": %q, "name": "From the browser"}`, uuid.NewV7())}, 403, "browser_read_only"},
+		{"the browser surface is read-only", request{method: "POST", path: "/v1/projects/" + uuid.NewV7().String() + "/repositories", cookie: aliceWeb, origin: labOrigin, csrf: aliceCSRF,
+			body: `{}`}, 403, "browser_read_only"},
+		{"a browser Project creation without Origin has no effect", request{method: "POST", path: "/v1/projects", cookie: aliceWeb, csrf: aliceCSRF,
+			body: fmt.Sprintf(`{"project_id": %q, "name": "From the browser"}`, uuid.NewV7())}, 403, "csrf_refused"},
+		{"a browser Project creation without the CSRF token has no effect", request{method: "POST", path: "/v1/projects", cookie: aliceWeb, origin: labOrigin,
+			body: fmt.Sprintf(`{"project_id": %q, "name": "From the browser"}`, uuid.NewV7())}, 403, "csrf_refused"},
+		{"the browser creates a Project", request{method: "POST", path: "/v1/projects", cookie: aliceWeb, origin: labOrigin, csrf: aliceCSRF,
+			body: fmt.Sprintf(`{"project_id": %q, "name": "From the browser"}`, uuid.NewV7())}, 201, ""},
 		{"sign-out without Origin has no effect", request{method: "DELETE", path: "/v1/web/session", cookie: aliceWeb, csrf: aliceCSRF}, 403, "csrf_refused"},
 		{"sign-out from another origin has no effect", request{method: "DELETE", path: "/v1/web/session", cookie: aliceWeb, origin: "https://evil.test", csrf: aliceCSRF}, 403, "csrf_refused"},
 		{"sign-out without the CSRF token has no effect", request{method: "DELETE", path: "/v1/web/session", cookie: aliceWeb, origin: labOrigin}, 403, "csrf_refused"},
@@ -293,6 +299,48 @@ func TestWebLab(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("an owner in the browser adds a member by GitHub login", func(t *testing.T) {
+		labProject := uuid.NewV7()
+		if gotStatus, gotCode := status(t, request{method: "POST", path: "/v1/projects", cookie: aliceWeb, origin: labOrigin, csrf: aliceCSRF,
+			body: fmt.Sprintf(`{"project_id": %q, "name": "Made in the Lab"}`, labProject)}); gotStatus != 201 {
+			t.Fatalf("create: %d %q", gotStatus, gotCode)
+		}
+		membersPath := "/v1/projects/" + labProject.String() + "/members"
+		add := func(body string) (int, string, string) {
+			resp := do(t, server, request{method: "POST", path: membersPath, cookie: aliceWeb, origin: labOrigin, csrf: aliceCSRF, body: body})
+			defer resp.Body.Close()
+			var envelope struct {
+				Data struct {
+					HumanID string `json:"human_id"`
+				} `json:"data"`
+				Error struct {
+					Code    string `json:"code"`
+					Pointer string `json:"pointer"`
+				} `json:"error"`
+			}
+			if err := json.NewDecoder(resp.Body).Decode(&envelope); err != nil {
+				t.Fatal(err)
+			}
+			if envelope.Error.Code != "" {
+				return resp.StatusCode, envelope.Error.Code, envelope.Error.Pointer
+			}
+			return resp.StatusCode, "", envelope.Data.HumanID
+		}
+		if gotStatus, gotCode, got := add(`{"github_login": "nobody"}`); gotStatus != 422 || gotCode != "invalid_input" || got != "/github_login" {
+			t.Fatalf("unknown login: %d %q %q", gotStatus, gotCode, got)
+		}
+		if gotStatus, _, got := add(`{"github_login": "BOB"}`); gotStatus != 201 || got != bobID {
+			t.Fatalf("add bob: %d %q, want %q", gotStatus, got, bobID)
+		}
+		if gotStatus, _, got := add(`{"github_login": "bob"}`); gotStatus != 201 || got != bobID {
+			t.Fatalf("repeat add: %d %q", gotStatus, got)
+		}
+		if gotStatus, gotCode := status(t, request{method: "POST", path: membersPath, cookie: aliceWeb, origin: labOrigin,
+			body: `{"github_login": "bob"}`}); gotStatus != 403 || gotCode != "csrf_refused" {
+			t.Fatalf("without CSRF: %d %q", gotStatus, gotCode)
+		}
+	})
 
 	t.Run("a Lab route before sign-in serves only the static page", func(t *testing.T) {
 		resp := do(t, server, request{method: "GET", path: "/p/checkout~1"})

@@ -37,6 +37,7 @@ export function SignIn() {
 
   return (
     <main className="signin">
+      <SignInBackdrop />
       <div className="signin-card">
         <h1 className="signin-title">
           <span className="sr-only">Conn Lab</span>
@@ -44,28 +45,19 @@ export function SignIn() {
             <Logo size={64} stitched />
           </span>
         </h1>
-        <p className="signin-tagline">
-          It's alive. See what your team is stitching together, where it collides, and what is
-          proven.
-        </p>
-        <ol className="signin-steps" aria-label="What Conn does">
+        <p className="signin-tagline">See your team's work stitch together.</p>
+        <ol
+          className="signin-flow"
+          aria-label="Agents publish what they will change, Conn flags collisions, reviewers see proof"
+        >
           <li>
-            <strong>
-              <JarIcon size={16} /> Publish
-            </strong>
-            Agents say what they will change before editing.
+            <JarIcon size={16} /> Publish
           </li>
           <li>
-            <strong>
-              <StitchIcon size={16} /> Collide
-            </strong>
-            Conn warns when two pieces of work overlap.
+            <StitchIcon size={16} /> Collide
           </li>
           <li>
-            <strong>
-              <BoltIcon size={16} /> Prove
-            </strong>
-            Reviewers see what each change verified.
+            <BoltIcon size={16} /> Prove
           </li>
         </ol>
 
@@ -95,29 +87,70 @@ export function SignIn() {
           </a>
         )}
 
-        <p className="signin-fine">
-          Conn asks GitHub only who you are. It never sees your code, and the Lab shows only
-          Projects you belong to.
-        </p>
+        <p className="signin-fine">Only your GitHub identity. Never your code.</p>
 
         {lab.data?.sign_in_available && (
           <details className="signin-help">
-            <summary>
-              GitHub says “The redirect_uri is not associated with this application”?
-            </summary>
-            <p>
-              The GitHub OAuth app's <strong>Authorization callback URL</strong> must be exactly:
-            </p>
+            <summary>Redirect URI error from GitHub?</summary>
+            <p>Set the OAuth app's Authorization callback URL to exactly:</p>
             <code className="mono signin-callback">
               {lab.data.lab_url ?? window.location.origin}/v1/auth/github/web/callback
             </code>
-            <p>
-              Change it under GitHub › Settings › Developer settings › OAuth Apps, then sign in
-              again.
-            </p>
           </details>
         )}
       </div>
     </main>
+  );
+}
+
+// Two braids of thread, like the logo's loops, crawl across the page. A
+// spark runs along each braid and the crossings pulse where work meets.
+// Decorative only; the page CSP forbids inline styles, so every motion is a
+// class in signin.css, and the reduced-motion reset leaves a still drawing.
+const BRAIDS = [
+  {
+    a: "M-40 260C240 120 480 400 720 260S1200 120 1480 260",
+    b: "M-40 260C240 400 480 120 720 260S1200 400 1480 260",
+    knots: [
+      [355, 260],
+      [720, 260],
+    ],
+  },
+  {
+    a: "M-40 640C200 780 440 500 680 640S1160 780 1480 640",
+    b: "M-40 640C200 500 440 780 680 640S1160 500 1480 640",
+    knots: [
+      [320, 640],
+      [680, 640],
+    ],
+  },
+] as const;
+
+function SignInBackdrop() {
+  return (
+    <svg
+      className="signin-backdrop"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path className="sb-drift" d="M1120 -40C1000 300 1320 520 1160 940" />
+      <path className="sb-drift sb-drift-2" d="M140 -40C260 260 20 560 200 940" />
+      {BRAIDS.map((braid, i) => (
+        <g key={braid.a} className={`sb-braid sb-braid-${i + 1}`}>
+          <path className="sb-thread" d={braid.a} />
+          <path className="sb-thread sb-thread-rev" d={braid.b} />
+          <path className="sb-spark" d={braid.a} pathLength={1000} />
+          <path className="sb-spark sb-spark-rev" d={braid.b} pathLength={1000} />
+          {braid.knots.map(([cx, cy], k) => (
+            <g key={cx} className={`sb-knot sb-knot-${k + 1}`}>
+              <circle className="sb-ring" cx={cx} cy={cy} r={18} />
+              <circle className="sb-node" cx={cx} cy={cy} r={6} />
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
   );
 }

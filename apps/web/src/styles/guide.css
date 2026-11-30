@@ -110,47 +110,6 @@
   text-transform: uppercase;
 }
 
-.signin-title {
-  display: flex;
-  justify-content: center;
-}
-
-.signin-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  text-align: left;
-}
-
-.signin-steps li {
-  display: grid;
-  gap: 4px;
-  padding: 10px;
-  border: 1px dashed var(--stitch);
-  border-radius: var(--radius-m);
-  color: var(--ink-muted);
-  font-size: 0.8rem;
-  line-height: 1.35;
-}
-
-.signin-steps strong {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ink);
-  font-size: 0.88rem;
-}
-
-@media (max-width: 480px) {
-  .signin-steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* ---------- Page guides ---------- */
 
 .guide {

@@ -1,0 +1,342 @@
+/*
+ * Sign-in. One card on a living backdrop: two braids of thread crawl across
+ * the page, a spark runs each braid, and the crossings flash as the sparks
+ * meet there (a collision, then proof). Everything is decorative and in
+ * classes (the CSP forbids inline styles); the reduced-motion reset in
+ * app.css stops it all and the sparks are hidden, leaving a still drawing.
+ */
+
+.signin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--gutter);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in srgb, var(--formal-700) 55%, transparent),
+      transparent 60%
+    ),
+    var(--crypt-bg);
+}
+
+/* Keeps the card readable over the threads without hiding them at the edges. */
+.signin::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side at 50% 50%,
+    color-mix(in srgb, var(--crypt-bg) 85%, transparent),
+    transparent
+  );
+}
+
+/* ---------- Backdrop ---------- */
+
+.signin-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.sb-thread,
+.sb-drift {
+  stroke: var(--stitch);
+  stroke-width: 2;
+  stroke-dasharray: 4 10;
+  opacity: 0.45;
+  animation: sb-crawl 9s linear infinite;
+}
+
+.sb-thread-rev {
+  animation-direction: reverse;
+}
+
+.sb-drift {
+  stroke-width: 1.5;
+  opacity: 0.2;
+  animation-duration: 16s;
+}
+
+.sb-drift-2 {
+  animation-direction: reverse;
+  animation-duration: 21s;
+}
+
+.sb-braid-2 .sb-thread {
+  opacity: 0.3;
+  animation-duration: 12s;
+}
+
+@keyframes sb-crawl {
+  to {
+    stroke-dashoffset: -140;
+  }
+}
+
+/* A short bright dash that runs the whole braid, then rests. Both threads of
+ * a braid are mirror images, so their sparks reach each crossing together. */
+.sb-spark {
+  stroke: var(--alive);
+  stroke-width: 3;
+  stroke-dasharray: 40 1000;
+  stroke-dashoffset: 40;
+  filter: drop-shadow(0 0 6px var(--alive));
+  animation: sb-run 8s linear infinite;
+}
+
+@keyframes sb-run {
+  0% {
+    stroke-dashoffset: 40;
+  }
+  70%,
+  100% {
+    stroke-dashoffset: -1000;
+  }
+}
+
+/* Crossings: a resting node that flashes and throws a ring when the sparks
+ * arrive (the first crossing about a quarter of the way, the second half). */
+.sb-node {
+  fill: var(--crypt-bg);
+  stroke: var(--bruise);
+  stroke-width: 2;
+  animation: sb-node-1 8s linear infinite;
+}
+
+.sb-ring {
+  stroke: var(--alive);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sb-ring-1 8s ease-out infinite;
+}
+
+.sb-knot-2 .sb-node {
+  animation-name: sb-node-2;
+}
+
+.sb-knot-2 .sb-ring {
+  animation-name: sb-ring-2;
+}
+
+@keyframes sb-node-1 {
+  0%,
+  15%,
+  27%,
+  100% {
+    fill: var(--crypt-bg);
+    stroke: var(--bruise);
+  }
+  18% {
+    fill: var(--alive);
+    stroke: var(--alive);
+  }
+}
+
+@keyframes sb-node-2 {
+  0%,
+  32%,
+  44%,
+  100% {
+    fill: var(--crypt-bg);
+    stroke: var(--bruise);
+  }
+  35% {
+    fill: var(--alive);
+    stroke: var(--alive);
+  }
+}
+
+@keyframes sb-ring-1 {
+  0%,
+  17% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  18% {
+    opacity: 0.8;
+    transform: scale(0.3);
+  }
+  31%,
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes sb-ring-2 {
+  0%,
+  34% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  35% {
+    opacity: 0.8;
+    transform: scale(0.3);
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* The second braid runs half a cycle behind the first. */
+.sb-braid-2 .sb-spark,
+.sb-braid-2 .sb-ring,
+.sb-braid-2 .sb-node {
+  animation-delay: -4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-spark,
+  .sb-ring {
+    display: none;
+  }
+}
+
+/* ---------- Card ---------- */
+
+.signin-card {
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  width: min(400px, 100%);
+  padding: 36px 28px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.signin-card > * {
+  margin: 0;
+  animation: enter-up 520ms var(--ease-enter) both;
+}
+
+.signin-card > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.signin-card > :nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.signin-card > :nth-child(n + 4) {
+  animation-delay: 240ms;
+}
+
+.signin-card .notice {
+  width: 100%;
+  text-align: left;
+}
+
+.signin-title {
+  display: flex;
+  justify-content: center;
+}
+
+.signin-title .logo-spark {
+  animation: sb-spark-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes sb-spark-glow {
+  50% {
+    filter: drop-shadow(0 0 4px var(--brand-spark));
+  }
+}
+
+.signin-tagline {
+  color: var(--ink-muted);
+  font-size: 1.02rem;
+}
+
+/* Publish → Collide → Prove, joined by stitches like the overview's track. */
+.signin-flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signin-flow li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card-inset);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.signin-flow li svg {
+  color: var(--stitch);
+}
+
+.signin-flow li + li {
+  margin-left: 22px;
+  position: relative;
+}
+
+.signin-flow li + li::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  width: 22px;
+  border-top: 2px dashed var(--stitch);
+  opacity: 0.7;
+}
+
+.signin-fine {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.signin-help {
+  width: 100%;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.signin-help summary {
+  cursor: pointer;
+  text-align: center;
+}
+
+.signin-help p {
+  margin: 8px 0 0;
+}
+
+.signin-callback {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--card-inset);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

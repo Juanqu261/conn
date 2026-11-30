@@ -40,7 +40,7 @@ func registerProjectRoutes(mux *http.ServeMux, cfg Config) {
 		writeData(w, log, http.StatusOK, list)
 	})
 
-	handle("POST /v1/projects", func(w http.ResponseWriter, r *http.Request, s application.Session) {
+	decide("POST /v1/projects", func(w http.ResponseWriter, r *http.Request, s application.Session) {
 		input, ok := readDocument[protocol.ProjectCreate](w, r, log)
 		if !ok {
 			return
@@ -67,7 +67,7 @@ func registerProjectRoutes(mux *http.ServeMux, cfg Config) {
 		respond(w, log, http.StatusOK, result, err)
 	})
 
-	handle("POST /v1/projects/{project_id}/members", func(w http.ResponseWriter, r *http.Request, s application.Session) {
+	decide("POST /v1/projects/{project_id}/members", func(w http.ResponseWriter, r *http.Request, s application.Session) {
 		projectID, ok := pathID(w, r, log, "project_id")
 		if !ok {
 			return
@@ -76,7 +76,13 @@ func registerProjectRoutes(mux *http.ServeMux, cfg Config) {
 		if !ok {
 			return
 		}
-		result, err := projects.AddMember(r.Context(), s.Human.HumanID, projectID, input.HumanID)
+		var result application.Result[protocol.ProjectMembership]
+		var err error
+		if input.GitHubLogin != "" {
+			result, err = projects.AddMemberByLogin(r.Context(), s.Human.HumanID, projectID, input.GitHubLogin)
+		} else {
+			result, err = projects.AddMember(r.Context(), s.Human.HumanID, projectID, input.HumanID)
+		}
 		respond(w, log, http.StatusCreated, result, err)
 	})
 

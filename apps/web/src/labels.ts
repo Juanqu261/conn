@@ -26,4 +26,6 @@ export const LABELS = {
   stitch: { themed: "Stitch", plain: "Collision" },
   seance: { themed: "Séance", plain: "Discussion" },
   bell: { themed: "Bell tower", plain: "Notifications" },
+  crew: { themed: "Lab hands", plain: "Members" },
+  projects: { themed: "Laboratories", plain: "Your Projects" },
 } satisfies Record<string, Label>;

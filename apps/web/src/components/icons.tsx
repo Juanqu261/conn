@@ -45,6 +45,20 @@ export const PersonIcon = (props: IconProps) => (
   </Icon>
 );
 
+export const PeopleIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5" />
+    <path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 15.2c1.8.6 3.1 2.2 4 4.8" />
+  </Icon>
+);
+
+export const PlusIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+);
+
 export const SearchIcon = (props: IconProps) => (
   <Icon {...props}>
     <circle cx="11" cy="11" r="6.5" />

@@ -62,6 +62,15 @@ func (t projectTx) HumanExists(ctx context.Context, humanID uuid.UUID) (bool, er
 	return exists, err
 }
 
+func (t projectTx) HumansByGitHubLogin(ctx context.Context, login string) ([]uuid.UUID, error) {
+	rows, err := t.tx.Query(ctx, `
+		SELECT human_id FROM humans WHERE lower(github_login) = lower($1) ORDER BY human_id`, login)
+	if err != nil {
+		return nil, err
+	}
+	return pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
+}
+
 func (t projectTx) InsertProject(ctx context.Context, project protocol.Project) (bool, error) {
 	tag, err := t.tx.Exec(ctx, `
 		INSERT INTO projects (project_id, name, owner_human_id, created_at)

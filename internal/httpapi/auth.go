@@ -53,7 +53,7 @@ func authenticated(auth *application.Auth, log *slog.Logger, next func(http.Resp
 func authenticatedBrowser(w http.ResponseWriter, r *http.Request, auth *application.Auth, log *slog.Logger, token secret.String, next func(http.ResponseWriter, *http.Request, application.Session)) {
 	if !safeMethod(r.Method) {
 		writeError(w, log, http.StatusForbidden, "browser_read_only",
-			"Conn Lab records only collision and Charter decisions, discussion, notification state, and bridges. Use conn app or the conn CLI to make other changes.")
+			"Conn Lab records only Projects and their members, collision and Charter decisions, discussion, notification state, and bridges. Use conn app or the conn CLI to make other changes.")
 		return
 	}
 	session, err := auth.AuthenticateBrowser(r.Context(), token)

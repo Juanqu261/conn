@@ -413,3 +413,77 @@
 .mini-cards {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* ---------- Projects and members ---------- */
+
+.create-project,
+.add-member {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.create-project .field-block,
+.add-member .field-block {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.create-project .notice,
+.add-member .notice {
+  width: 100%;
+  margin: 0;
+}
+
+.create-project .row-meta,
+.add-member .row-meta {
+  margin: 0;
+}
+
+.create-project .button svg,
+.add-member .button svg {
+  margin-right: 2px;
+}
+
+.login-field {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--card-inset);
+  font-weight: 400;
+}
+
+.login-field:focus-within {
+  box-shadow: 0 0 0 2px var(--voltage);
+}
+
+.login-at {
+  display: grid;
+  place-items: center;
+  padding: 0 4px 0 10px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+
+.field-block .login-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-mono);
+}
+
+.member-row {
+  align-items: center;
+}
+
+.member-you {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.page-dash .dash-card + .dash-card {
+  margin-top: 0;
+}

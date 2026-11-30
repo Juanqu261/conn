@@ -14,8 +14,9 @@ import { BellTower } from "./routes/BellTower";
 import { Blueprints } from "./routes/Blueprints";
 import { Bridges } from "./routes/Bridges";
 import { CollisionBoard } from "./routes/CollisionBoard";
+import { Crew } from "./routes/Crew";
 import { FeedPage } from "./routes/FeedPage";
-import { Home } from "./routes/Home";
+import { AllProjects, Home } from "./routes/Home";
 import { IntentBoard } from "./routes/IntentBoard";
 import { NotFound } from "./routes/NotFound";
 import { Overview } from "./routes/Overview";
@@ -73,6 +74,15 @@ function Root() {
 const rootRoute = createRootRoute({ component: Root, notFoundComponent: NotFound });
 
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: Home });
+
+const projectsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "projects",
+  validateSearch: (search: Record<string, unknown>): { new?: boolean | undefined } => ({
+    new: search.new === true || search.new === "1" || search.new === 1 ? true : undefined,
+  }),
+  component: AllProjects,
+});
 
 const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -199,8 +209,15 @@ const bridgesRoute = createRoute({
   component: Bridges,
 });
 
+const crewRoute = createRoute({
+  getParentRoute: () => projectRoute,
+  path: "crew",
+  component: Crew,
+});
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
+  projectsRoute,
   signInRoute,
   accountRoute,
   projectRoute.addChildren([
@@ -215,6 +232,7 @@ const routeTree = rootRoute.addChildren([
     pulseRoute,
     bellRoute,
     bridgesRoute,
+    crewRoute,
   ]),
 ]);
 
