@@ -7,6 +7,7 @@ import "./styles/board.css";
 import "./styles/seance.css";
 import "./styles/guide.css";
 import "./styles/motion.css";
+import "./styles/signin.css";
 import "./styles/dash.css";
 import "./styles/surfaces.css";
 
