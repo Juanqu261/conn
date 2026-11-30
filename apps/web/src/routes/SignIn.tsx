@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { Navigate, useSearch } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Navigate, useNavigate, useSearch } from "@tanstack/react-router";
+import { apiSend } from "../api/client";
 import { labStatusQuery, sessionQuery } from "../api/queries";
 import { BoltIcon, JarIcon, StitchIcon } from "../components/icons";
 import { Logo } from "../components/Logo";
@@ -87,6 +88,8 @@ export function SignIn() {
           </a>
         )}
 
+        {lab.data?.demo_available && <TryDemo />}
+
         <p className="signin-fine">Only your GitHub identity. Never your code.</p>
 
         {lab.data?.sign_in_available && (
@@ -100,6 +103,46 @@ export function SignIn() {
         )}
       </div>
     </main>
+  );
+}
+
+/**
+ * "Try the demo" (CONN_DEMO): the server creates a fresh visitor who owns a
+ * seeded Project and signs this browser in as them. No GitHub involved.
+ */
+function TryDemo() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const start = useMutation({
+    mutationFn: () => apiSend<never>("POST", "/v1/web/demo"),
+    onSuccess: async () => {
+      await queryClient.resetQueries({ queryKey: sessionQuery.queryKey });
+      await queryClient.resetQueries({ queryKey: ["projects"] });
+      void navigate({ to: "/", replace: true });
+    },
+  });
+  return (
+    <div className="signin-demo">
+      <p className="signin-or" aria-hidden="true">
+        or
+      </p>
+      <button
+        type="button"
+        className="button button-secondary button-large"
+        disabled={start.isPending}
+        onClick={() => start.mutate()}
+      >
+        {start.isPending ? "Preparing your Lab…" : "Try the demo"}
+      </button>
+      <p className="signin-fine">
+        A ready-made Project with fictional teammates and nine days of work. No GitHub needed.
+      </p>
+      {start.error && (
+        <p className="notice notice-failing" role="alert">
+          {start.error.message}
+        </p>
+      )}
+    </div>
   );
 }
 

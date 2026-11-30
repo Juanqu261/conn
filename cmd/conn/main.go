@@ -20,6 +20,7 @@ import (
 	"github.com/Juanqu261/conn/internal/bridge"
 	"github.com/Juanqu261/conn/internal/cli"
 	"github.com/Juanqu261/conn/internal/credentials"
+	"github.com/Juanqu261/conn/internal/demo"
 	"github.com/Juanqu261/conn/internal/devenv"
 	"github.com/Juanqu261/conn/internal/eventstream"
 	"github.com/Juanqu261/conn/internal/httpapi"
@@ -151,6 +152,14 @@ func serve(ctx context.Context, cfg cli.ServerConfig, log *slog.Logger) error {
 	// The listener wakes browser streams on committed events; it stops with
 	// the server.
 	go postgres.ListenEvents(ctx, pool, web.Streams, log)
+	if cfg.Demo {
+		web.Demo = &demo.Service{Pool: pool}
+		if web.PublicURL == nil {
+			log.Warn("CONN_DEMO is set but CONN_PUBLIC_URL is not; the demo is unavailable")
+		} else {
+			log.Warn("CONN_DEMO is on: anyone who can open the Lab can start a demo visitor without GitHub")
+		}
+	}
 
 	bridges, err := bridgeSettings(cfg, web, log)
 	if err != nil {

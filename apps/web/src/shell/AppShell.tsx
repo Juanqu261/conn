@@ -27,6 +27,7 @@ import {
   useTheme,
 } from "../theme/preferences";
 import { CommandPalette } from "./CommandPalette";
+import { DemoGuide } from "./DemoGuide";
 import { FeedPanel } from "./FeedPanel";
 import { HelpSheet } from "./HelpSheet";
 import { useShortcuts } from "./shortcuts";
@@ -93,6 +94,7 @@ export function AppShell({ human, children }: { human: Human; children: ReactNod
           <span className="search-label">Search the Lab</span>
           <kbd className="kbd">Ctrl K</kbd>
         </button>
+        {projectId && slug && <DemoGuide projectId={projectId} slug={slug} />}
         <AccountMenu human={human} onHelp={() => setHelpOpen(true)} />
       </header>
 

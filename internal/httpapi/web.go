@@ -15,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"uuid"
+
 	"github.com/Juanqu261/conn/internal/application"
 	"github.com/Juanqu261/conn/internal/eventstream"
 	"github.com/Juanqu261/conn/internal/protocol"
@@ -62,9 +64,31 @@ type WebConfig struct {
 	// StreamBacklog bounds the events one stream connect replays before it
 	// sends resync instead. Zero selects 1,000.
 	StreamBacklog int64
+	// Demo, when set (CONN_DEMO), offers "Try the demo" on the sign-in
+	// page: a fresh demo visitor with a seeded Project, without GitHub.
+	Demo DemoService
 }
 
+// DemoService creates demo visitors and plays the demo's live step. The
+// production implementation is demo.Service; nil disables the demo.
+type DemoService interface {
+	// Start creates a new demo visitor who owns a freshly seeded Project.
+	// It returns ErrDemoBusy when too many visitors started recently.
+	Start(ctx context.Context) (protocol.Human, error)
+	// Visitor reports whether a Human is a demo visitor.
+	Visitor(human protocol.Human) bool
+	// Alive lands the last proof in a demo Project the visitor owns.
+	Alive(ctx context.Context, visitor, projectID uuid.UUID) error
+}
+
+// ErrDemoBusy reports that the demo start limit was reached.
+var ErrDemoBusy = errors.New("demo start limit reached")
+
 func (c WebConfig) signInAvailable() bool { return c.PublicURL != nil && c.GitHub != nil }
+
+// demoAvailable needs the public origin too: the demo start is an unsafe
+// request that passes the exact Origin check.
+func (c WebConfig) demoAvailable() bool { return c.PublicURL != nil && c.Demo != nil }
 
 // ParsePublicURL validates CONN_PUBLIC_URL: an http or https origin with no
 // path, query, fragment, or user information. Plain http is accepted only
@@ -103,6 +127,7 @@ func registerWebRoutes(mux *http.ServeMux, cfg Config) {
 		status := protocol.WebLabStatus{
 			LabBuilt:        web.Assets != nil,
 			SignInAvailable: web.signInAvailable(),
+			DemoAvailable:   web.demoAvailable(),
 			MissingSettings: append([]string{}, web.MissingSettings...),
 			LabURL:          web.origin(),
 		}
@@ -209,6 +234,7 @@ func registerWebRoutes(mux *http.ServeMux, cfg Config) {
 			Human:     session.Human,
 			CSRFToken: application.CSRFToken(token),
 			ExpiresAt: protocol.NewTimestamp(session.ExpiresAt),
+			Demo:      web.Demo != nil && web.Demo.Visitor(session.Human),
 		})
 	})
 
@@ -244,7 +270,74 @@ func registerWebRoutes(mux *http.ServeMux, cfg Config) {
 		w.WriteHeader(http.StatusNoContent)
 	})
 
+	registerDemoRoutes(mux, cfg)
 	registerStreamRoute(mux, cfg)
+}
+
+// registerDemoRoutes serves "Try the demo" (CONN_DEMO). Without it both
+// routes answer 404, as if they did not exist.
+func registerDemoRoutes(mux *http.ServeMux, cfg Config) {
+	log, web := cfg.Log, cfg.Web
+
+	// Starting a demo signs the browser in, so it passes the exact Origin
+	// check first: another site cannot sign a visitor in to a demo.
+	mux.HandleFunc("POST /v1/web/demo", func(w http.ResponseWriter, r *http.Request) {
+		noStore(w)
+		if !web.demoAvailable() {
+			writeError(w, log, http.StatusNotFound, "not_found", "This Conn server does not offer the demo.")
+			return
+		}
+		if !sameOrigin(r, web) {
+			csrfRefused(w, log)
+			return
+		}
+		visitor, err := web.Demo.Start(r.Context())
+		if errors.Is(err, ErrDemoBusy) {
+			writeError(w, log, http.StatusTooManyRequests, "demo_busy", "Many demos started in the last few minutes. Try again shortly.")
+			return
+		}
+		if err != nil {
+			internalError(w, log, "start demo", err)
+			return
+		}
+		grant, err := cfg.Auth.IssueBrowserSession(r.Context(), visitor)
+		if err != nil {
+			internalError(w, log, "demo session", err)
+			return
+		}
+		http.SetCookie(w, &http.Cookie{
+			Name:     webSessionCookie,
+			Value:    grant.Token.Reveal(),
+			Path:     "/",
+			MaxAge:   max(1, int(time.Until(grant.ExpiresAt).Seconds())),
+			HttpOnly: true,
+			Secure:   true,
+			SameSite: http.SameSiteLaxMode,
+		})
+		setActor(r, visitor.HumanID)
+		log.Info("demo visitor started", "human_id", visitor.HumanID)
+		w.WriteHeader(http.StatusNoContent)
+	})
+
+	mux.HandleFunc("POST /v1/web/demo/alive", browserWrite(cfg, func(w http.ResponseWriter, r *http.Request, s application.Session) {
+		if !web.demoAvailable() {
+			writeError(w, log, http.StatusNotFound, "not_found", "This Conn server does not offer the demo.")
+			return
+		}
+		if !web.Demo.Visitor(s.Human) {
+			writeError(w, log, http.StatusForbidden, "forbidden", "Only a demo visitor can play the demo's live step.")
+			return
+		}
+		input, ok := readDocument[protocol.WebDemoAlive](w, r, log)
+		if !ok {
+			return
+		}
+		if err := web.Demo.Alive(r.Context(), s.Human.HumanID, input.ProjectID); err != nil {
+			writeProblem(w, log, err)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
 }
 
 // browserSession authenticates the session cookie and returns the session

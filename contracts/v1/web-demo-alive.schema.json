@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:conn:schema:v1:web-demo-alive",
+  "title": "Demo live step input",
+  "description": "A demo visitor asks Conn Lab to land the last proof in their seeded demo Project, so the board plays \"It's alive!\" (CONN_DEMO only).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project_id"],
+  "properties": {
+    "project_id": { "$ref": "urn:conn:schema:v1:common#/$defs/uuidv7" }
+  }
+}

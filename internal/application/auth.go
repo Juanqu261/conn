@@ -123,6 +123,17 @@ func (a *Auth) ExchangeBrowser(ctx context.Context, githubToken secret.String) (
 	return BrowserGrant{Token: token, ExpiresAt: expiresAt, Human: human}, nil
 }
 
+// IssueBrowserSession issues a Conn Lab browser session for a Human the
+// caller has already established, without GitHub. Only the demo sign-in
+// (CONN_DEMO) uses it, for a demo visitor it has just created.
+func (a *Auth) IssueBrowserSession(ctx context.Context, human protocol.Human) (BrowserGrant, error) {
+	token, expiresAt, err := a.session(ctx, human, SessionBrowser, a.now())
+	if err != nil {
+		return BrowserGrant{}, err
+	}
+	return BrowserGrant{Token: token, ExpiresAt: expiresAt, Human: human}, nil
+}
+
 func (a *Auth) issue(ctx context.Context, githubToken secret.String, kind SessionKind) (secret.String, time.Time, protocol.Human, error) {
 	identity, err := a.VerifyToken(ctx, githubToken)
 	if err != nil {
@@ -134,14 +145,18 @@ func (a *Auth) issue(ctx context.Context, githubToken secret.String, kind Sessio
 	if err != nil {
 		return secret.String{}, time.Time{}, protocol.Human{}, fmt.Errorf("record human: %w", err)
 	}
+	token, expiresAt, err := a.session(ctx, human, kind, now)
+	return token, expiresAt, human, err
+}
 
+func (a *Auth) session(ctx context.Context, human protocol.Human, kind SessionKind, now time.Time) (secret.String, time.Time, error) {
 	prefix, lifetime := tokenPrefix, SessionLifetime
 	if kind == SessionBrowser {
 		prefix, lifetime = browserTokenPrefix, BrowserSessionLifetime
 	}
 	token, hash, err := newToken(prefix)
 	if err != nil {
-		return secret.String{}, time.Time{}, protocol.Human{}, err
+		return secret.String{}, time.Time{}, err
 	}
 	expiresAt := now.Add(lifetime)
 	if err := a.Store.CreateSession(ctx, NewSession{
@@ -152,9 +167,9 @@ func (a *Auth) issue(ctx context.Context, githubToken secret.String, kind Sessio
 		CreatedAt: now,
 		ExpiresAt: expiresAt,
 	}); err != nil {
-		return secret.String{}, time.Time{}, protocol.Human{}, fmt.Errorf("create session: %w", err)
+		return secret.String{}, time.Time{}, fmt.Errorf("create session: %w", err)
 	}
-	return token, expiresAt, human, nil
+	return token, expiresAt, nil
 }
 
 // Authenticate returns the CLI session for a bearer token, or

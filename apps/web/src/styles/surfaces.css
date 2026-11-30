@@ -487,3 +487,129 @@
 .page-dash .dash-card + .dash-card {
   margin-top: 0;
 }
+
+/* ---------- Demo guide (CONN_DEMO visitors only) ---------- */
+
+.demo-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px dashed var(--stitch);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.demo-bolt {
+  color: var(--voltage-ink);
+}
+
+.demo-count {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--card-inset);
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+}
+
+.demo-guide {
+  z-index: 40;
+  width: min(360px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-l);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.demo-guide-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.demo-guide-lede {
+  margin: 4px 0 12px;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+}
+
+.demo-beats {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-beat {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--card-inset);
+}
+
+.demo-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 1.5px solid var(--stitch);
+  border-radius: 50%;
+}
+
+.demo-beat.done .demo-tick {
+  border-color: var(--alive);
+  background: var(--alive);
+  color: var(--on-voltage);
+}
+
+.demo-beat-body {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.demo-beat-title {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.demo-beat.done .demo-beat-title {
+  color: var(--ink-muted);
+}
+
+.demo-beat-text {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.demo-beat .button {
+  margin-top: 4px;
+}
+
+.demo-beat-error {
+  color: var(--blood);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .demo-trigger span:not(.demo-count) {
+    display: none;
+  }
+}

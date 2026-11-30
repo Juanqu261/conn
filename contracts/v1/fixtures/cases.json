@@ -4825,6 +4825,37 @@
       }
     },
     {
+      "name": "web session marks a demo visitor",
+      "schema": "urn:conn:schema:v1:web-session",
+      "valid": true,
+      "document": {
+        "human": {
+          "human_id": "019a8f00-0000-7000-8000-00000000000a",
+          "github_user_id": 9200000000001,
+          "github_login": "visitor-3f9a2c"
+        },
+        "csrf_token": "Zm9yLWZpeHR1cmVzLW9ubHktbm90LWEtcmVhbC10b2s",
+        "expires_at": "2026-12-05T09:00:00Z",
+        "demo": true
+      }
+    },
+    {
+      "name": "web session never says a GitHub sign-in is not a demo",
+      "schema": "urn:conn:schema:v1:web-session",
+      "valid": false,
+      "at": "/demo",
+      "document": {
+        "human": {
+          "human_id": "019a8f00-0000-7000-8000-00000000000a",
+          "github_user_id": 583231,
+          "github_login": "octo-cat"
+        },
+        "csrf_token": "Zm9yLWZpeHR1cmVzLW9ubHktbm90LWEtcmVhbC10b2s",
+        "expires_at": "2026-12-05T09:00:00Z",
+        "demo": false
+      }
+    },
+    {
       "name": "web session never carries a session token",
       "schema": "urn:conn:schema:v1:web-session",
       "valid": false,
@@ -4853,6 +4884,34 @@
         },
         "csrf_token": "short",
         "expires_at": "2026-12-05T09:00:00Z"
+      }
+    },
+    {
+      "name": "web demo alive names the demo Project",
+      "schema": "urn:conn:schema:v1:web-demo-alive",
+      "valid": true,
+      "document": { "project_id": "019a8f00-0001-7000-8000-000000000001" }
+    },
+    {
+      "name": "web demo alive takes nothing but the Project",
+      "schema": "urn:conn:schema:v1:web-demo-alive",
+      "valid": false,
+      "at": "",
+      "document": {
+        "project_id": "019a8f00-0001-7000-8000-000000000001",
+        "acceptance_key": "receipt-once"
+      }
+    },
+    {
+      "name": "web lab status offers the demo",
+      "schema": "urn:conn:schema:v1:web-lab-status",
+      "valid": true,
+      "document": {
+        "lab_built": true,
+        "sign_in_available": false,
+        "demo_available": true,
+        "missing_settings": ["CONN_GITHUB_CLIENT_SECRET"],
+        "lab_url": "http://127.0.0.1:5173"
       }
     },
     {
