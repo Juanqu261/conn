@@ -38,6 +38,12 @@ variable "public_url" {
   default     = ""
 }
 
+variable "demo" {
+  description = "Offer \"Try the demo\" on the Conn Lab sign-in page (CONN_DEMO): anyone who can open the Lab can start a seeded demo visitor without GitHub, up to 30 every 10 minutes per instance. Turn it on for judging or a pitch, off afterwards."
+  type        = bool
+  default     = false
+}
+
 variable "max_instances" {
   description = "Upper bound on Cloud Run instances. Instances share events through PostgreSQL LISTEN, so more than one is safe; a low bound caps cost."
   type        = number

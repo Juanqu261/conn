@@ -4,6 +4,10 @@ project_id       = "your-gcp-project"
 region           = "us-east1"
 github_client_id = "Ov23li..."
 
+# Optional: "Try the demo" on the sign-in page, without GitHub. Anyone who can
+# open the Lab can start a demo visitor while it is on.
+# demo = true
+
 # Optional: a budget alert on this project, in the billing account's currency.
 # Find the ID with: gcloud billing accounts list
 # billing_account_id = "XXXXXX-XXXXXX-XXXXXX"
