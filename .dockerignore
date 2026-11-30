@@ -1,0 +1,36 @@
+# The image builds Conn Lab and conn server from source. Send Docker only
+# what the Dockerfile copies, and never local credentials.
+
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+coverage
+
+.git
+.github
+.kiro
+.claude
+.agents
+.vscode
+.idea
+
+.env
+.env.*
+*.local
+
+*.exe
+*.test
+*.out
+/conn
+
+infra
+docs
+fixtures
+powers
+integrations
+scripts
+
+# The committed .gitkeep must stay so the web build's clean step finds the
+# folder; a stale local web build must not.
+internal/webui/site/*
+!internal/webui/site/.gitkeep
