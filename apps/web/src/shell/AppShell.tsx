@@ -4,7 +4,14 @@ import { DropdownMenu } from "radix-ui";
 import { type ReactNode, useState } from "react";
 import { notificationsQuery, projectsQuery } from "../api/queries";
 import type { Human, UUID } from "../api/types";
-import { ChevronIcon, FlaskIcon, KeyboardIcon, PersonIcon, SearchIcon } from "../components/icons";
+import {
+  ChevronIcon,
+  FlaskIcon,
+  KeyboardIcon,
+  PersonIcon,
+  PlusIcon,
+  SearchIcon,
+} from "../components/icons";
 import { LogoMark, Wordmark } from "../components/Logo";
 import { Avatar } from "../components/ui";
 import { LABELS } from "../labels";
@@ -227,7 +234,17 @@ function ProjectSwitcher({ currentId }: { currentId: UUID | undefined }) {
             ))}
           </DropdownMenu.RadioGroup>
           <DropdownMenu.Separator className="menu-separator" />
-          <DropdownMenu.Item className="menu-item" onSelect={() => void navigate({ to: "/" })}>
+          <DropdownMenu.Item
+            className="menu-item"
+            onSelect={() => void navigate({ to: "/projects", search: { new: true } })}
+          >
+            <span className="menu-item-text">New Project</span>
+            <PlusIcon size={14} />
+          </DropdownMenu.Item>
+          <DropdownMenu.Item
+            className="menu-item"
+            onSelect={() => void navigate({ to: "/projects", search: {} })}
+          >
             All Projects
           </DropdownMenu.Item>
         </DropdownMenu.Content>

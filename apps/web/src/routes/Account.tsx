@@ -18,8 +18,9 @@ import {
 } from "../theme/preferences";
 
 /**
- * The one page that shows identifiers (requirement 5.2): a Project owner
- * adds members by Conn human ID, so the Human needs a way to share it.
+ * The one page that shows identifiers (requirement 5.2). Owners add members
+ * by GitHub login; the Conn ID is the fallback when a login is ambiguous and
+ * what the CLI takes.
  */
 export function Account() {
   const session = useQuery(sessionQuery);
@@ -64,7 +65,10 @@ export function Account() {
         <h2 id="ids-heading" className="section-title">
           Identifiers
         </h2>
-        <p className="muted">Share your Conn ID with a Project owner so they can add you.</p>
+        <p className="muted">
+          A Project owner adds you by your GitHub login. The CLI and rare cases need this Conn ID
+          instead.
+        </p>
         <dl className="facts">
           {human && <IdFact label="Your Conn ID" value={human.human_id} />}
           {project && <IdFact label={`Project ID of ${project.name}`} value={project.project_id} />}

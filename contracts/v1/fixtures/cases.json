@@ -1306,6 +1306,40 @@
       }
     },
     {
+      "name": "project member addition accepts a GitHub login",
+      "schema": "urn:conn:schema:v1:project-member-add",
+      "valid": true,
+      "document": {
+        "github_login": "Bob-Builder"
+      }
+    },
+    {
+      "name": "project member addition rejects both a human ID and a login",
+      "schema": "urn:conn:schema:v1:project-member-add",
+      "valid": false,
+      "at": "",
+      "document": {
+        "human_id": "019a8f00-0000-7000-8000-00000000000b",
+        "github_login": "bob"
+      }
+    },
+    {
+      "name": "project member addition rejects neither a human ID nor a login",
+      "schema": "urn:conn:schema:v1:project-member-add",
+      "valid": false,
+      "at": "",
+      "document": {}
+    },
+    {
+      "name": "project member addition rejects a login that is not a GitHub login",
+      "schema": "urn:conn:schema:v1:project-member-add",
+      "valid": false,
+      "at": "/github_login",
+      "document": {
+        "github_login": "@bob"
+      }
+    },
+    {
       "name": "project member addition rejects a server-assigned role",
       "schema": "urn:conn:schema:v1:project-member-add",
       "valid": false,

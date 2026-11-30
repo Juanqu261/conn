@@ -90,9 +90,15 @@ export function CommandPalette({
           </Command.Item>
           <Command.Item
             className="palette-item"
-            onSelect={() => run(() => void navigate({ to: "/" }))}
+            onSelect={() => run(() => void navigate({ to: "/projects", search: {} }))}
           >
             All Projects
+          </Command.Item>
+          <Command.Item
+            className="palette-item"
+            onSelect={() => run(() => void navigate({ to: "/projects", search: { new: true } }))}
+          >
+            New Project
           </Command.Item>
         </Command.Group>
 

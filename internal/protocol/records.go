@@ -245,9 +245,11 @@ type CharterRejection struct {
 
 func (CharterRejection) SchemaID() string { return CharterRejectionSchema }
 
-// ProjectMemberAdd names an authenticated human the owner adds as a member.
+// ProjectMemberAdd names an authenticated human the owner adds as a member,
+// by Conn human ID or by GitHub login; the schema requires exactly one.
 type ProjectMemberAdd struct {
-	HumanID uuid.UUID `json:"human_id"`
+	HumanID     uuid.UUID `json:"human_id,omitzero"`
+	GitHubLogin string    `json:"github_login,omitempty"`
 }
 
 func (ProjectMemberAdd) SchemaID() string { return ProjectMemberAddSchema }

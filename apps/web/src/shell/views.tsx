@@ -5,6 +5,7 @@ import {
   BoltIcon,
   FlaskIcon,
   MapIcon,
+  PeopleIcon,
   PulseIcon,
   SlabIcon,
   StitchIcon,
@@ -22,7 +23,8 @@ export type ProjectPath =
   | "/p/$project/blueprints"
   | "/p/$project/pulse"
   | "/p/$project/feed"
-  | "/p/$project/bell";
+  | "/p/$project/bell"
+  | "/p/$project/crew";
 
 export interface ProjectView {
   key: string;
@@ -54,4 +56,5 @@ export const PROJECT_VIEWS: ProjectView[] = [
   { key: "p", to: "/p/$project/pulse", label: LABELS.pulse, text: "Pulse", icon: <PulseIcon /> },
   { key: "f", to: "/p/$project/feed", label: LABELS.feed, text: "Feed", icon: <BoltIcon /> },
   { key: "n", to: "/p/$project/bell", label: LABELS.bell, text: "Bell", icon: <BellIcon /> },
+  { key: "h", to: "/p/$project/crew", label: LABELS.crew, text: "People", icon: <PeopleIcon /> },
 ];

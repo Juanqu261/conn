@@ -103,6 +103,13 @@ Each version is the newest release at least two weeks old on the amendment date.
 
 Decision [0014](0014-record-attached-discussion.md) adds the browser's next writes: comments and their moderation, the signed-in Human's notification read state and preferences, and owner bridge management. Each accepts only a `browser` session and passes the exact `Origin` and `X-Conn-CSRF` checks before any lookup or write; bearer sessions get `browser_only`. The event stream also carries the recipient's own `notification` messages. Comment Markdown is rendered by the Lab's own allowlist renderer into React elements; no Markdown or sanitizer library is added.
 
+## Amendment 3: Projects and members from the Lab
+
+Accepted on 2026-11-30 by the project owner. A Human who signs in to the Lab with no Projects had no way forward without a terminal, and owners had to pass Conn IDs around to add teammates.
+
+1. **Two more browser writes.** `POST /v1/projects` (create a Project) and `POST /v1/projects/{project_id}/members` (an owner adds a member) now accept a `browser` session as well as a bearer session. A browser request passes the exact `Origin` and `X-Conn-CSRF` checks before any lookup or write, as the decision routes do. Authorization is unchanged: the creator becomes the owner, and only the owner adds members. Every other unsafe method still returns `browser_read_only`.
+2. **Add by GitHub login.** `project-member-add` takes exactly one of `human_id` or `github_login`. The login is matched case-insensitively against the login each Human last signed in with, inside the owner check's transaction, so a non-owner learns nothing about who has signed in. The Human must have signed in to Conn once; a login last seen on more than one Human is refused with a pointer to the Conn ID on the Account page. The CLI keeps adding by Conn ID.
+
 ## Validation
 
 Parameterized Go tests cover cookie and bearer separation, CSRF and `Origin` refusal without side effects, sign-out revocation, the sign-in-only response for unauthenticated Lab routes, and gap-free stream resume with `resync` beyond the backlog cap. Vitest covers one feed sentence per event type from shared fixtures, the name fallbacks, and the palette contrast table. A real trial has two members watching the Lab while a Kiro participant publishes a colliding Intent.

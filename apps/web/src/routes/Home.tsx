@@ -1,20 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { projectsQuery } from "../api/queries";
-import { useDocumentTitle } from "../components/title";
-import { EmptyState } from "../components/ui";
 import { projectSlug } from "../names/directory";
 import { lastProject } from "../theme/preferences";
+import { ProjectsPage } from "./Projects";
 
 /**
  * "/" opens the last Project this browser used, or the only one; otherwise
- * it lists the signed-in Human's Projects.
+ * it shows the Projects page, where a Human can also start one.
  */
 export function Home() {
   const projects = useQuery(projectsQuery);
   const navigate = useNavigate();
-  useDocumentTitle("Projects");
 
   const list = projects.data?.projects ?? [];
   const remembered = lastProject();
@@ -39,43 +37,11 @@ export function Home() {
       </div>
     );
   }
-  if (projects.isError) {
-    return (
-      <div className="page">
-        <div className="notice notice-failing" role="alert">
-          {projects.error.message}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="page page-narrow">
-      <header className="page-header">
-        <h1 className="page-title">Your Projects</h1>
-      </header>
-      {list.length === 0 ? (
-        <EmptyState title="No Projects in the Lab yet.">
-          Create one in <code className="mono">conn app</code>, or ask a Project owner to add you by
-          the Conn ID on your <Link to="/account">Account</Link> page.
-        </EmptyState>
-      ) : (
-        <ul className="list">
-          {list.map(({ project, role }) => (
-            <li key={project.project_id} className="row">
-              <div className="row-main">
-                <Link
-                  className="row-title row-link"
-                  to="/p/$project"
-                  params={{ project: projectSlug(project.project_id, project.name) }}
-                >
-                  {project.name}
-                </Link>
-                <p className="row-meta">You are {role === "owner" ? "the owner" : "a member"}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+  return <ProjectsPage />;
+}
+
+/** "/projects": the Projects page, never a redirect. */
+export function AllProjects() {
+  const { new: focusNew } = useSearch({ from: "/projects" });
+  return <ProjectsPage focusNew={focusNew} />;
 }
