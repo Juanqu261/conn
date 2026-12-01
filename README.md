@@ -7,16 +7,21 @@
 
 # Conn
 
-**When two coding agents are about to change the same thing, Conn tells them before they edit.**
+**Conn is a shared record of what every team is building, from plan to merge, for people and their coding agents.**
 
-Teams now run several coding agents at once, and those agents don't know about each other. Two of them change the same API, one renames something the other depends on, and nobody finds out until the merge, or until production. Then a reviewer has to trust a large agent-written diff with no record of what it was meant to do.
+When people ship into the same codebase, each with its own agents, the hard part is everything between the teams: whose plan touches whose API, who agreed to what, and whether a change does what it promised. Today that is spread across tickets, chat threads, and pull-request comments, where the next person and the next agent never find it.
 
-Conn handles both problems:
+Conn keeps it in one place, at every stage of the lifecycle:
 
-1. **It warns before the edit.** Each agent publishes an _Intent_: what it plans to change, and which functions, contracts, and data it touches. When two Intents overlap, Conn opens a _stitch_ (a collision) and warns both agents before either one writes code. A human decides how to resolve it.
-2. **It gives the reviewer proof.** When the work is done, Conn produces a review packet: what the change was meant to do, what it touched, and which checks passed at which commit.
+| Stage      | What Conn gives the team                                                                                                                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Plan**   | Objectives with acceptance criteria, imported from a Kiro spec, a Spec Kit feature, or a GitHub issue. Optional Blueprints split the work, and each person accepts their own part.                                           |
+| **Build**  | Each person's agent publishes an _Intent_: the contracts, functions, and data it will change. Conn finds where work from different teams overlaps, a human decides how to settle it, and the discussion stays on the record. |
+| **Verify** | The repository's own checks become evidence tied to a commit. `conn verify-pair` tests two teams' branches together before either one merges.                                                                                |
+| **Review** | Every pull request gets a review packet that shows what the change set out to do, what it touched, what is proven, and which agreements it depends on.                                                                       |
+| **Track**  | Conn Lab shows the whole Project live: a board derived from evidence, a map of where work meets, team-level trends, and updates sent to Slack or Discord.                                                                    |
 
-Humans make the decisions and agents can only propose. Conn never launches agents, blocks work, or ranks people.
+People make the decisions, and agents can only propose. Conn doesn't launch agents, block work, or rank people.
 
 ## Run it locally
 
