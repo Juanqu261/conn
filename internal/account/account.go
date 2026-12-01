@@ -255,7 +255,7 @@ type Status struct {
 // session while returning only stable, safe problem codes.
 func (s *Service) SessionStatus(ctx context.Context) Status {
 	status := Status{ServerURL: s.Server.URL()}
-	if err := s.Server.Probe(ctx, "/healthz"); err != nil {
+	if err := probeLive(ctx, s.Server); err != nil {
 		status.Problems = append(status.Problems, "backend_unreachable")
 	} else {
 		status.ServerReachable = true
@@ -317,7 +317,10 @@ type Check struct {
 // Doctor checks the server, the credential store, and the session without
 // revealing any credential.
 func (s *Service) Doctor(ctx context.Context) []Check {
-	checks := []Check{probe(ctx, s.Server, "Server reachable", "/healthz")}
+	checks := []Check{{Name: "Server reachable", OK: true, Detail: s.Server.URL()}}
+	if err := probeLive(ctx, s.Server); err != nil {
+		checks[0] = Check{Name: "Server reachable", Detail: err.Error()}
+	}
 	if checks[0].OK {
 		checks = append(checks, probe(ctx, s.Server, "Server ready", "/readyz"), labCheck(ctx, s.Server))
 	}
@@ -366,6 +369,20 @@ func labCheck(ctx context.Context, server *httpclient.Client) Check {
 		check.Detail = url + "/ (GitHub OAuth callback URL: " + url + "/v1/auth/github/web/callback)"
 	}
 	return check
+}
+
+// probeLive reports whether the server process answers. Some hosts reserve
+// /healthz at their front end (Cloud Run answers it with its own 404 and never
+// forwards it), so a 200 from /readyz also proves the process is running.
+func probeLive(ctx context.Context, server *httpclient.Client) error {
+	err := server.Probe(ctx, "/healthz")
+	if err == nil {
+		return nil
+	}
+	if server.Probe(ctx, "/readyz") == nil {
+		return nil
+	}
+	return err
 }
 
 func probe(ctx context.Context, server *httpclient.Client, name, path string) Check {
