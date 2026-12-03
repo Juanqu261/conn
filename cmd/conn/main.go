@@ -54,6 +54,14 @@ func dependencies(devSettings *devenv.Result) cli.Dependencies {
 		Environ:     os.Environ,
 		Serve:       serve,
 		ServeMCP: func(ctx context.Context, cfg cli.MCPConfig, log *slog.Logger) error {
+			// Some agent hosts (Kiro CLI) start a power's MCP server in the
+			// power's install folder, not the repository. CONN_WORKSPACE_ROOT
+			// names the trusted worktree explicitly; unset keeps the process folder.
+			if root, ok := os.LookupEnv("CONN_WORKSPACE_ROOT"); ok && strings.TrimSpace(root) != "" {
+				if err := os.Chdir(root); err != nil {
+					return fmt.Errorf("CONN_WORKSPACE_ROOT: %w", err)
+				}
+			}
 			service, err := accountService(cfg.ServerURL)
 			if err != nil {
 				return err
