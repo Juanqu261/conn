@@ -14,5 +14,8 @@
       "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
     }
   },
-  "oneOf": [{ "required": ["human_id"] }, { "required": ["github_login"] }]
+  "oneOf": [
+    { "required": ["human_id"], "properties": { "human_id": true } },
+    { "required": ["github_login"], "properties": { "github_login": true } }
+  ]
 }
