@@ -70,6 +70,13 @@ kiro-cli mcp add --name conn --scope workspace --command (Resolve-Path .\conn.ex
 
 `conn app` is Conn Lab for the keyboard. It has the same project in seven tabs: Overview, Plan, Radar, Work, Team, Updates and Account. On the Radar, `x` opens a collision, where you can read its context and record the human decision without opening the browser. Owners can also create objectives and propose Blueprints there. Press `?` for the keys.
 
+```powershell
+go build -o conn.exe ./cmd/conn
+$env:CONN_SERVER_URL = "http://127.0.0.1:8080"   # or your deployed Conn server
+.\conn.exe login                                 # once: GitHub device sign-in, kept for 30 days
+.\conn.exe app
+```
+
 ## How we used Kiro
 
 Conn was built with Kiro, and it runs inside Kiro.
