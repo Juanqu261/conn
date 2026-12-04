@@ -66,6 +66,10 @@ kiro-cli mcp add --name conn --scope workspace --command (Resolve-Path .\conn.ex
 
 **Other MCP agents** use the same loop: `conn mcp config --client generic` prints the configuration, and `conn agents install` adds a Conn section to `AGENTS.md`.
 
+## In the terminal
+
+`conn app` is Conn Lab for the keyboard. It has the same project in seven tabs: Overview, Plan, Radar, Work, Team, Updates and Account. On the Radar, `x` opens a collision, where you can read its context and record the human decision without opening the browser. Owners can also create objectives and propose Blueprints there. Press `?` for the keys.
+
 ## How we used Kiro
 
 Conn was built with Kiro, and it runs inside Kiro.
@@ -76,24 +80,7 @@ Conn was built with Kiro, and it runs inside Kiro.
 - [`tech.md`](.kiro/steering/tech.md) pins the stack.
 - [`architecture-decisions.md`](.kiro/steering/architecture-decisions.md) makes Kiro stop at every new technical choice, compare two or three options, recommend one, and wait for us to pick. Each choice we accepted became a [decision record](docs/decisions/README.md).
 
-**Every feature was a Kiro spec.** Each one went from `requirements.md` to `design.md` to `tasks.md`, and Kiro implemented the tasks one at a time. These are the 14 specs in [`.kiro/specs`](.kiro/specs), in delivery order:
-
-| Spec                                   | What it built                                                                       |
-| -------------------------------------- | ----------------------------------------------------------------------------------- |
-| `conn-mvp-scaffold`                    | Monorepo, JSON Schema contracts, PostgreSQL                                         |
-| `conn-cli-protocol-mvp`                | Projects, Objectives, Intents, the CLI and terminal app                             |
-| `kiro-native-work-loop`                | The MCP server and the `/conn-*` prompts in Kiro                                    |
-| `semantic-intent-radar`                | Claims, collisions, and the local TypeScript analyzer                               |
-| `pre-edit-collision-warnings`          | Shared vocabulary, claim suggestions, and Kiro hooks that warn                      |
-| `review-proof`                         | Evidence from local checks, commit trailers, and the review packet                  |
-| `verification-ci-and-adoption`         | Testing two branches together, the pull-request check, and support for other agents |
-| `kiro-power`                           | Conn packaged as a Kiro power                                                       |
-| `speckit-coordination`                 | Collision warnings when a Spec Kit plan is written                                  |
-| `web-lab-foundation`                   | Conn Lab: GitHub sign-in, project overview, live feed                               |
-| `web-lab-board`                        | The board, stitch decisions, Stitch Map, and Pulse                                  |
-| `web-lab-seance`                       | Discussion on each record, notifications, Slack and Discord bridges                 |
-| `authenticated-browser-binding-review` | _Planned:_ agents ask a human for a decision in the browser                         |
-| `ci-attested-evidence`                 | _Planned:_ evidence that CI attests                                                 |
+**Every feature was a Kiro spec.** Each one went from `requirements.md` to `design.md` to `tasks.md`, and Kiro implemented the tasks one at a time. These are the 14 specs in [`.kiro/specs`](.kiro/specs).
 
 ## Docs
 
